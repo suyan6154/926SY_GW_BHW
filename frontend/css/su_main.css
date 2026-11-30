@@ -1,0 +1,325 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash */
+
+/* ============ 变量 ============ */
+:root {
+  --su_bg: #070b18;
+  --su_ink: #e9eefc;
+  --su_ink-dim: #9aa8c7;
+  --su_line: rgba(148, 173, 255, 0.16);
+  --su_accent: #5ad1ff;
+  --su_accent-two: #a779ff;
+  --su_card-bg: rgba(18, 27, 50, 0.62);
+  --su_radius: 18px;
+  --su_max-width: 1120px;
+}
+
+/* ============ 基础 ============ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(90, 209, 255, 0.16), transparent 60%),
+    radial-gradient(820px 620px at 88% 8%, rgba(167, 121, 255, 0.16), transparent 62%),
+    radial-gradient(700px 700px at 50% 110%, rgba(48, 96, 200, 0.18), transparent 65%),
+    var(--su_bg);
+  color: var(--su_ink);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ============ 背景动画画布 ============ */
+#su_canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* ============ 顶部信息 ============ */
+.su_header {
+  position: relative;
+  z-index: 1;
+  padding: 72px 24px 8px;
+}
+
+.su_header__inner {
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+}
+
+.su_eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 6px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: rgba(90, 209, 255, 0.08);
+  color: var(--su_accent);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.su_eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--su_accent);
+  box-shadow: 0 0 10px var(--su_accent);
+}
+
+.su_title {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 54px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  background: linear-gradient(100deg, #ffffff 8%, var(--su_accent) 46%, var(--su_accent-two) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.su_subtitle {
+  margin: 14px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+.su_meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.su_meta__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--su_line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 15px;
+}
+
+.su_meta__label {
+  color: var(--su_ink-dim);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+/* ============ 主体：页面导航 ============ */
+.su_main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+}
+
+.su_section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--su_line);
+}
+
+.su_section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.su_section-desc {
+  margin: 0;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+.su_nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+
+/* ============ 页面卡片 ============ */
+.su_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 22px 22px;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_card-bg);
+  backdrop-filter: blur(14px);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.su_card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(140deg, rgba(90, 209, 255, 0.16), transparent 46%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.su_card:hover,
+.su_card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(90, 209, 255, 0.5);
+  box-shadow: 0 18px 42px -18px rgba(90, 209, 255, 0.55);
+  outline: none;
+}
+
+.su_card:hover::after,
+.su_card:focus-visible::after {
+  opacity: 1;
+}
+
+.su_card__index {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(233, 238, 252, 0.08);
+  letter-spacing: 0.04em;
+}
+
+.su_card__title {
+  position: relative;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.su_card__desc {
+  position: relative;
+  margin: 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  min-height: 44px;
+}
+
+.su_card__tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.su_tag {
+  padding: 3px 10px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--su_ink-dim);
+  font-size: 12px;
+}
+
+.su_card__arrow {
+  position: relative;
+  margin-top: auto;
+  align-self: flex-end;
+  color: var(--su_accent);
+  font-size: 16px;
+  transition: transform 0.28s ease;
+}
+
+.su_card:hover .su_card__arrow {
+  transform: translateX(6px);
+}
+
+/* 占位提示卡片 */
+.su_card--hint {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.02);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--su_ink-dim);
+}
+
+.su_card--hint:hover {
+  transform: none;
+  border-color: var(--su_line);
+  box-shadow: none;
+}
+
+.su_nav-empty {
+  margin: 26px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+}
+
+/* ============ 页脚 ============ */
+.su_footer {
+  position: relative;
+  z-index: 1;
+  padding: 22px 24px 30px;
+  border-top: 1px solid var(--su_line);
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 640px) {
+  .su_header {
+    padding-top: 52px;
+  }
+
+  .su_main {
+    padding-top: 40px;
+  }
+
+  .su_nav-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su_card,
+  .su_card__arrow {
+    transition: none;
+  }
+}
