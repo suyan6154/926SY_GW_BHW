@@ -187,3 +187,7 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 ## 2026-12-07 20:25:00 | 模型：GLM-5.3-Flash
 
 AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+SERVICE_ROLE_KEY 按 cleaned 关键词检索 su_works（标题/朝代/作者 ilike）与 su_news（标题/摘要 ilike），统计类问题调 su_fn_stats，检索结果注入 system prompt 并要求模型只用检索数据、正文不输出来源；响应新增 data.su_sources（来源数组，含页面跳转与条目说明），前端渲染为气泡下方可点击的数据来源标签行。2) 客服面板头部新增全屏放大按钮（⛶/还原切换，ESC 退出全屏），全屏模式 inset 全屏、消息区弹性拉伸。
+
+## 2026-12-07 21:40:00 | 模型：GLM-5.3-Flash
+
+修复两项：1) AI 客服数据来源缺失——su-ai-chat 升级 v6，检索改为全量拉取 su_works（40）与 su_news（20）后双向 includes 匹配（问题含标题/作者/朝代 或 标题含关键词），解决中文分词导致的 ilike 不命中；2) treasure.html 推荐画单等 11.html 死链改为源码级真实链接（gallery.html?cat=分类 / ?sort=new / news.html / gallery.html），file:// 直开不再文件不存在，桥接的详情页精准匹配保留为运行时增强。

@@ -1485,3 +1485,29 @@ Deno.serve(async (req: Request) => {
 - 停用词在任务清单（什么/怎么/如何/哪些/介绍/你们馆/你们/我/想/看/请/有/多少/种/个/的/吗/呢/吧/呗/哈）基础上补充「是谁画的/是谁/画的」：否则「千里江山图是谁画的？」清洗后 kw=「千里江山图是谁画」，ilike 无法命中标题「千里江山图」
 - 检索三项相互独立、各自 try/catch：任一失败仅跳过对应来源不阻塞对话（v4 检索 401 时三组仍返回 200、su_sources 为空，验证了失败不阻塞分支）
 - 测试后临时载荷/响应文件已删除，未改动其他项目文件
+
+## 20. su-ai-chat v6 全量匹配检索（2026-12-07）
+
+> 执行方式：supabase MCP `deploy_edge_function` 覆盖部署（v5 的 ilike 关键词检索改造为全量拉取 + 内存双向匹配，其余行为沿用 v5）
+
+### 20.1 改造原因与要点（相对 v5 的 diff）
+
+- 改造原因：v5 的 ilike 用清洗后的长关键词匹配字段，问题里只要残留「作者/是谁/画的」等未清干净的词，长串（如「清明上河图作者」）就匹配不上标题「清明上河图」；v6 改为**全量拉取 + 内存双向匹配**：问题原文包含字段值，或清洗串被标题反向包含，任一命中即算
+- 删除：`su_build_kw`（含清洗后为空回退原问题）、`su_search_works` / `su_search_news`（ilike 查询）；新增：
+  - `su_clean_question`：去标点与停用词（什么/怎么/如何/哪些/介绍/请/你们/我/想/看/有/的/吗/呢/吧/是/谁/**画的/作者/画家/哪个/哪位**），得 cleaned；不回退原问题，由匹配端按 ≥2 字自判
+  - `su_fetch_works`：`GET /rest/v1/su_works?select=su_id,su_title,su_dynasty,su_author,su_collection&limit=200` 全量拉取，独立 try/catch 失败→空数组不阻塞
+  - `su_fetch_news`：`GET /rest/v1/su_news?select=su_id,su_title,su_category,su_summary&limit=200` 全量拉取（v6 新选 `su_summary` 注入模型参考），独立 try/catch 失败→空数组不阻塞
+  - `su_match_works`：内存匹配，任一命中即算——question 原文含 su_title；含 su_author；含 su_dynasty（**仅计两字以上朝代词**，如北宋/南宋/五代十国，避免单字「北」误配）；cleaned ≥2 字且 `su_title.includes(cleaned)`。最多 8 条，保持返回顺序（不做 su_view_count 排序）
+  - `su_match_news`：question 含 su_title，或 cleaned ≥2 字且被标题包含；最多 5 条
+- stats 触发正则改为 `/多少|几件|几幅|数量|统计|多少件|馆藏规模|作品数|用户数|收藏数/`，仍 `POST /rest/v1/rpc/su_fn_stats`（body `{}`），取 works_total/news_total/users_total/favorites_total + category_counts 前 6 项
+- 三项（works/news/stats）仍并行 `Promise.all`，各自 try/catch，任一失败不阻塞对话
+- 沿用不变：文件头注释、CORS（`*` / OPTIONS→200 / 非 POST→405）、400 校验、最近 8 条历史、单条 500 字截断、检索头（`apikey` 放原始 service key，`Authorization` 用 `Bearer` 前缀）、硅基流动参数（temperature 0.6 / max_tokens 300）、system prompt「小珍」约束与【检索结果】注入方式、`su_sources` 构造（works→gallery.html 前 3 标题共 N 条；news→news.html 前 2 标题共 N 条；stats→about.html；无命中→`[]`）、响应结构 `{code,message,data}`、502/500
+- 部署信息：函数 ID `66dc5fff-a9c4-49ad-b342-8c977ff13605`；version 6，ACTIVE，`verify_jwt: true`；部署返回 sha256 `13ac837ec8e9f2fd7fdf29be8d48d2dc69154bf838f8da66e04959ae0861b94c`；访问 URL `https://zeeaklvrdsqhkgxznkzg.supabase.co/functions/v1/su-ai-chat`
+
+### 20.2 四组测试结论（curl.exe，publishable key 同放 apikey 与 Authorization Bearer；JSON 载荷经 WriteAllText + UTF8Encoding($false) 落盘 UTF-8 无 BOM 后 `--data-binary` 发送，四组均 HTTP 200 `{code:0,message:'ok'}`）
+
+- 测试 1「清明上河图作者是谁？」：`su_sources` 非空，含 `gallery.html` 珍宝库《清明上河图》《清明上河图·市井段摹本》（共 2 条）与 `news.html`《馆藏珍品｜《清明上河图》卷细读》；回复提及「北宋的张择端」及故宫博物院藏品信息，未再出现「馆内暂未收录」
+- 测试 2「馆里有多少件作品？」：`su_sources` 仅含 `about.html` 统计接口 su_fn_stats；回复「目前馆内共有40件作品」，与 su_fn_stats 实测 works_total=40 一致
+- 测试 3「千里江山图是谁画的？」：`su_sources` 命中珍宝库《千里江山图》《千里江山图·青绿中段摹本》《千里江山图·卷尾段摹本》（共 3 条）；回复「北宋画家王希孟」
+- 测试 4「今天天气怎么样？」：`su_sources == []`；回复正常（说明无法查询实时天气并引导馆藏咨询，未编造数据）
+- 测试后临时载荷/响应文件已删除，未改动其他项目文件

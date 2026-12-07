@@ -66,7 +66,7 @@
     document.head.appendChild(su_link);
 
     var su_chat = document.createElement('script');
-    su_chat.src = 'js/su_ai_chat.js';
+    su_chat.src = 'js/su_ai_chat.js?v=20261207b';
     document.body.appendChild(su_chat);
 
     console.log(su_logTag + ' AI 客服已注入 treasure 页');
