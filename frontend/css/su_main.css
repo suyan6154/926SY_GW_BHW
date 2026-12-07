@@ -268,6 +268,50 @@ body {
   transform: translateX(6px);
 }
 
+/* 组合入口卡片（一个入口内含多个可切换页面） */
+.su_card--group {
+  cursor: default;
+}
+
+.su_card--group:hover {
+  transform: none;
+  border-color: var(--su_line);
+  box-shadow: none;
+}
+
+.su_card--group:hover::after {
+  opacity: 0;
+}
+
+.su_card__links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.su_card__link {
+  padding: 8px 16px;
+  border: 1px solid rgba(90, 209, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(90, 209, 255, 0.1);
+  color: var(--su_accent);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.24s ease, color 0.24s ease, border-color 0.24s ease, transform 0.24s ease;
+}
+
+.su_card__link:hover,
+.su_card__link:focus-visible {
+  transform: translateY(-2px);
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--su_accent), var(--su_accent-two));
+  color: #06101f;
+  outline: none;
+}
+
 /* 占位提示卡片 */
 .su_card--hint {
   border-style: dashed;

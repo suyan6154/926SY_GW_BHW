@@ -18,3 +18,8 @@ Thumbs.db
 # 日志与临时文件
 *.log
 *.tmp
+
+# Trae 工具产物
+.trae-html-share-packages/
+.agents/
+skills-lock.json

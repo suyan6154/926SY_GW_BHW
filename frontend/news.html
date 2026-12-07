@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校园新闻 · 苏妍 · 校园信息平台</title>
+  <link rel="stylesheet" href="css/su_news.css">
+</head>
+<body>
+  <header class="su_news-header">
+    <div class="su_news-header__inner">
+      <a class="su_back" href="index.html">← 返回首页</a>
+      <p class="su_news-header__eyebrow">苏妍 · 校园信息平台</p>
+      <h1 class="su_news-header__title">校园新闻</h1>
+      <p class="su_news-header__desc">
+        数据来源 Supabase，当前共 <span id="su_totalCount">--</span> 条新闻
+      </p>
+    </div>
+  </header>
+
+  <main class="su_news-main">
+    <div class="su_toolbar">
+      <div id="su_filterBar" class="su_filters" role="tablist" aria-label="新闻分类"></div>
+      <label class="su_search">
+        <span class="su_search__icon" aria-hidden="true">⌕</span>
+        <input id="su_searchInput" class="su_search__input" type="search" placeholder="搜索标题或摘要" autocomplete="off">
+      </label>
+    </div>
+
+    <p id="su_stateTip" class="su_state-tip" hidden></p>
+
+    <section id="su_topSection" class="su_block" hidden>
+      <div class="su_block__head">
+        <h2 class="su_block__title">置顶要闻</h2>
+        <span class="su_block__hint">重要程度优先</span>
+      </div>
+      <div id="su_topGrid" class="su_top-grid"></div>
+    </section>
+
+    <section id="su_listSection" class="su_block">
+      <div class="su_block__head">
+        <h2 class="su_block__title">全部新闻</h2>
+        <span id="su_resultCount" class="su_block__hint"></span>
+      </div>
+      <div id="su_list" class="su_list"></div>
+    </section>
+  </main>
+
+  <footer class="su_news-footer">苏妍 · 24001010926 · 2026-12-06</footer>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/su_news.js"></script>
+</body>
+</html>

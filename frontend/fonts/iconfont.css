@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 5246814 */
+  src: url('iconfont.woff2?t=1792923191046') format('woff2'),
+       url('iconfont.woff?t=1792923191046') format('woff'),
+       url('iconfont.ttf?t=1792923191046') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-sousuoxuanzhong:before {
+  content: "\e62a";
+}
+
+.icon-user:before {
+  content: "\e641";
+}
+
+.icon-xinfeng:before {
+  content: "\e61a";
+}
+
+.icon-shouye:before {
+  content: "\e668";
+}
+
+.icon-shipin:before {
+  content: "\e600";
+}
+

@@ -1,31 +1,63 @@
-/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash */
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash */
 
 'use strict';
 
 /**
- * 已完成页面清单。
- * 新增 HTML 页面后，在这里追加一项即可自动出现在首页导航中。
+ * 首页导航清单（首页本身不再作为导航项）。
+ * 新增 HTML 页面后，在这里追加一项即可自动出现在首页导航中；
+ * 需要把多个页面合成一个入口时，用 su_links 列出组内链接。
  */
 const su_pages = [
   {
-    su_title: '首页',
-    su_file: 'index.html',
-    su_desc: '项目入口页，展示课程项目信息与全部已完成页面的导航入口。',
-    su_tags: ['导航', '入口']
+    su_title: '中华珍宝馆',
+    su_file: 'treasure.html',
+    su_desc: '书画珍品展示页，包含每日推荐、推荐画单与热搜榜。',
+    su_tags: ['设计', '展示']
+  },
+  {
+    su_title: '图标导航页',
+    su_desc: '同一套底部导航的两种图标实现，可在字体图标版与 SVG 图标版之间切换。',
+    su_tags: ['iconfont', 'SVG'],
+    su_links: [
+      { su_title: '字体图标版', su_file: 'SYGNavigation.html' },
+      { su_title: 'SVG 图标版', su_file: 'TYPENavigation.html' }
+    ]
+  },
+  {
+    su_title: '校园新闻',
+    su_file: 'news.html',
+    su_desc: '从 Supabase 读取校园新闻，支持分类筛选、关键词搜索与置顶展示。',
+    su_tags: ['Supabase', '列表']
   }
 ];
 
 const su_navGrid = document.getElementById('su_navGrid');
 const su_pageCount = document.getElementById('su_pageCount');
 
+/** 分类标签 */
+function su_createTags(su_tags) {
+  const su_tagsEl = document.createElement('span');
+  su_tagsEl.className = 'su_card__tags';
+  su_tags.forEach(function (su_tag) {
+    const su_tagEl = document.createElement('span');
+    su_tagEl.className = 'su_tag';
+    su_tagEl.textContent = su_tag;
+    su_tagsEl.appendChild(su_tagEl);
+  });
+  return su_tagsEl;
+}
+
 /**
  * 渲染页面导航卡片
  */
 function su_renderNav() {
   su_pages.forEach(function (su_page, su_index) {
-    const su_card = document.createElement('a');
-    su_card.className = 'su_card';
-    su_card.href = su_page.su_file;
+    const su_isGroup = Array.isArray(su_page.su_links);
+    const su_card = document.createElement(su_isGroup ? 'div' : 'a');
+    su_card.className = 'su_card' + (su_isGroup ? ' su_card--group' : '');
+    if (!su_isGroup) {
+      su_card.href = su_page.su_file;
+    }
 
     const su_indexEl = document.createElement('span');
     su_indexEl.className = 'su_card__index';
@@ -39,20 +71,26 @@ function su_renderNav() {
     su_descEl.className = 'su_card__desc';
     su_descEl.textContent = su_page.su_desc;
 
-    const su_tagsEl = document.createElement('span');
-    su_tagsEl.className = 'su_card__tags';
-    su_page.su_tags.forEach(function (su_tag) {
-      const su_tagEl = document.createElement('span');
-      su_tagEl.className = 'su_tag';
-      su_tagEl.textContent = su_tag;
-      su_tagsEl.appendChild(su_tagEl);
-    });
+    su_card.append(su_indexEl, su_titleEl, su_descEl, su_createTags(su_page.su_tags));
 
-    const su_arrowEl = document.createElement('span');
-    su_arrowEl.className = 'su_card__arrow';
-    su_arrowEl.textContent = '→';
+    if (su_isGroup) {
+      const su_linksEl = document.createElement('div');
+      su_linksEl.className = 'su_card__links';
+      su_page.su_links.forEach(function (su_link) {
+        const su_linkEl = document.createElement('a');
+        su_linkEl.className = 'su_card__link';
+        su_linkEl.href = su_link.su_file;
+        su_linkEl.textContent = su_link.su_title;
+        su_linksEl.appendChild(su_linkEl);
+      });
+      su_card.appendChild(su_linksEl);
+    } else {
+      const su_arrowEl = document.createElement('span');
+      su_arrowEl.className = 'su_card__arrow';
+      su_arrowEl.textContent = '→';
+      su_card.appendChild(su_arrowEl);
+    }
 
-    su_card.append(su_indexEl, su_titleEl, su_descEl, su_tagsEl, su_arrowEl);
     su_navGrid.appendChild(su_card);
   });
 

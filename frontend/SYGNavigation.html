@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="中华珍宝馆移动首页，展示每日推荐、热门书画作品与固定底部导航。">
+    <title>中华珍宝馆 · 移动首页（字体图标）</title>
+    <link rel="stylesheet" href="fonts/iconfont.css">
+    <style>
+        :root {
+            --bg: #000;
+            --surface: #0d0d0f;
+            --surface-2: #141416;
+            --line: rgba(255, 255, 255, .08);
+            --text: #f2efe9;
+            --muted: #8b8780;
+            --gold: #d9b878;
+            --gold-soft: rgba(217, 184, 120, .16);
+            --red: #e5484d;
+            --app-width: 560px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        p,
+        figure {
+            margin: 0;
+            padding: 0;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        ::selection {
+            background: rgba(217, 184, 120, .3);
+        }
+
+        .app {
+            position: relative;
+            width: min(100%, var(--app-width));
+            min-height: 100vh;
+            margin: 0 auto;
+            padding-bottom: calc(104px + env(safe-area-inset-bottom));
+            background:
+                radial-gradient(680px 380px at 85% -8%, rgba(217, 184, 120, .16), transparent 62%),
+                radial-gradient(520px 320px at 0% 30%, rgba(120, 96, 60, .12), transparent 70%),
+                var(--bg);
+            box-shadow: 0 0 90px rgba(0, 0, 0, .8);
+        }
+
+        .appbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px 12px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(to bottom, rgba(0, 0, 0, .92), rgba(0, 0, 0, .62));
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            display: block;
+            width: 32px;
+            height: 32px;
+            flex: none;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .brand-text strong {
+            color: #f6f2ea;
+            font-size: 14px;
+            letter-spacing: .08em;
+        }
+
+        .brand-text small {
+            margin-top: 3px;
+            color: #7c756a;
+            font-size: 8.5px;
+            letter-spacing: .3em;
+            text-transform: uppercase;
+        }
+
+        .switch-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border: 1px solid rgba(217, 184, 120, .32);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 10.5px;
+            letter-spacing: .08em;
+            text-decoration: none;
+            transition: border-color .2s ease, background-color .2s ease;
+        }
+
+        .switch-link:hover {
+            border-color: rgba(217, 184, 120, .6);
+            background: var(--gold-soft);
+        }
+
+        .content {
+            padding: 26px 20px 8px;
+        }
+
+        .kicker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .3em;
+            text-transform: uppercase;
+        }
+
+        .kicker::before {
+            content: "";
+            width: 26px;
+            height: 1px;
+            background: linear-gradient(to right, var(--gold), transparent);
+        }
+
+        .intro h1 {
+            margin-top: 12px;
+            color: #f7f3ec;
+            font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "SimSun", serif;
+            font-size: clamp(30px, 8.4vw, 40px);
+            font-weight: 600;
+            line-height: 1.24;
+            letter-spacing: .01em;
+        }
+
+        .intro h1 em {
+            color: var(--gold);
+            font-style: normal;
+            background: linear-gradient(to top, rgba(217, 184, 120, .18) 0 24%, transparent 24%);
+        }
+
+        .lede {
+            max-width: 390px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.85;
+        }
+
+        .segmented {
+            display: inline-flex;
+            margin-top: 18px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #0a0a0b;
+        }
+
+        .segmented a {
+            padding: 7px 15px;
+            border-radius: 999px;
+            color: #86807a;
+            font-size: 11px;
+            letter-spacing: .04em;
+            text-decoration: none;
+            transition: color .2s ease, background-color .2s ease;
+        }
+
+        .segmented a:not(.is-active):hover {
+            color: var(--gold);
+        }
+
+        .segmented a.is-active {
+            background: #241d12;
+            color: var(--gold);
+            box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .26);
+        }
+
+        .feature {
+            position: relative;
+            height: 230px;
+            margin-top: 22px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #121214;
+            box-shadow: 0 24px 46px -26px rgba(0, 0, 0, .95);
+        }
+
+        .feature img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 42%;
+            filter: saturate(.92) brightness(.86);
+        }
+
+        .feature::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .24) 46%, rgba(0, 0, 0, 0) 74%);
+        }
+
+        .feature-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 2;
+            padding: 6px 11px;
+            border: 1px solid rgba(217, 184, 120, .35);
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .55);
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: .14em;
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+
+        .feature figcaption {
+            position: absolute;
+            right: 18px;
+            bottom: 16px;
+            left: 18px;
+            z-index: 2;
+            color: #fff;
+        }
+
+        .feature-kicker {
+            color: rgba(217, 184, 120, .78);
+            font-size: 9px;
+            letter-spacing: .26em;
+            text-transform: uppercase;
+        }
+
+        .feature h2 {
+            margin-top: 5px;
+            font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "SimSun", serif;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: .06em;
+        }
+
+        .feature p {
+            margin-top: 4px;
+            color: rgba(255, 255, 255, .62);
+            font-size: 10.5px;
+            letter-spacing: .08em;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 28px 2px 12px;
+        }
+
+        .section-head h2 {
+            color: #f2eee6;
+            font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "SimSun", serif;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: .06em;
+        }
+
+        .section-head span {
+            color: #6f6a63;
+            font-size: 10.5px;
+            letter-spacing: .08em;
+        }
+
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 12px;
+        }
+
+        .art-card {
+            min-width: 0;
+        }
+
+        .art-thumb {
+            position: relative;
+            display: block;
+            aspect-ratio: 1 / 1.05;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #121214;
+        }
+
+        .art-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(.9);
+            transition: transform .5s ease, filter .5s ease;
+        }
+
+        .art-card:hover .art-thumb img {
+            transform: scale(1.04);
+            filter: brightness(1);
+        }
+
+        .art-card h3 {
+            margin-top: 9px;
+            overflow: hidden;
+            color: #ece8e0;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: .03em;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .art-card p {
+            margin-top: 3px;
+            color: #7b756c;
+            font-size: 10px;
+            letter-spacing: .06em;
+        }
+
+        .note {
+            position: relative;
+            margin-top: 30px;
+            padding: 22px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(145deg, #151310, #0a0a0b);
+        }
+
+        .note::before {
+            content: "";
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(217, 184, 120, .22), transparent 70%);
+        }
+
+        .note-kicker {
+            position: relative;
+            color: var(--gold);
+            font-size: 9.5px;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+        }
+
+        .note h2 {
+            position: relative;
+            margin-top: 8px;
+            font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "SimSun", serif;
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .note p {
+            position: relative;
+            margin-top: 9px;
+            color: #948e85;
+            font-size: 11.5px;
+            line-height: 1.85;
+        }
+
+        .note a {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            padding: 8px 14px;
+            border: 1px solid rgba(217, 184, 120, .32);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 10.5px;
+            letter-spacing: .08em;
+            text-decoration: none;
+            transition: border-color .2s ease, background-color .2s ease;
+        }
+
+        .note a:hover {
+            border-color: rgba(217, 184, 120, .6);
+            background: var(--gold-soft);
+        }
+
+        .page-foot {
+            margin: 24px 2px 0;
+            color: #5f5a53;
+            font-size: 9.5px;
+            letter-spacing: .06em;
+            line-height: 1.7;
+        }
+
+        .tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            z-index: 90;
+            width: min(100%, var(--app-width));
+            padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            border-top: 1px solid var(--line);
+            background: rgba(6, 6, 7, .92);
+            box-shadow: 0 -18px 40px rgba(0, 0, 0, .75);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+
+        .tabbar-inner {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .tab {
+            display: flex;
+            flex: 1 1 0;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 0 3px;
+            border-radius: 14px;
+            color: #7d7871;
+            transition: color .2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: -2px;
+        }
+
+        .tab-icon {
+            position: relative;
+            display: grid;
+            width: 38px;
+            height: 30px;
+            place-items: center;
+            border-radius: 999px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .tab-icon .iconfont {
+            line-height: 1;
+        }
+
+        .tab-icon .icon-shouye {
+            font-size: 23px;
+        }
+
+        .tab-icon .icon-shipin {
+            font-size: 24px;
+        }
+
+        .tab-icon .icon-sousuoxuanzhong {
+            font-size: 21px;
+        }
+
+        .tab-icon .icon-xinfeng {
+            font-size: 22px;
+        }
+
+        .tab-icon .icon-user {
+            font-size: 21px;
+        }
+
+        .tab-label {
+            font-size: 10px;
+            letter-spacing: .06em;
+            line-height: 1.2;
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: 1px;
+            display: grid;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            place-items: center;
+            border-radius: 999px;
+            background: var(--red);
+            box-shadow: 0 0 0 2px #060607;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 400;
+            line-height: 1;
+        }
+
+        @media (max-width: 380px) {
+            .content {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+
+            .appbar {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+
+            .intro h1 {
+                font-size: 29px;
+            }
+
+            .feature {
+                height: 200px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition-duration: .001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="appbar">
+            <a class="brand" href="treasure.html" aria-label="返回中华珍宝馆首页">
+                <img class="brand-emblem" src="images/中华珍宝馆.png" alt="">
+                <span class="brand-text">
+                    <strong>中华珍宝馆</strong>
+                </span>
+            </a>
+            <a class="switch-link" href="TYPENavigation.html">切换 SVG →</a>
+        </header>
+
+        <main class="content">
+            <section class="intro">
+                <p class="kicker">中华珍宝馆 · 首页</p>
+                <h1>每日推荐<br>与<em>热搜榜</em></h1>
+                <p class="lede">每日精选传统书画作品，依据观赏记录推荐值得细看的珍宝。</p>
+                <div class="segmented" role="group" aria-label="图标实现方式">
+                    <a class="is-active" href="SYGNavigation.html" aria-current="page">字体图标</a>
+                    <a href="TYPENavigation.html">SVG 图标</a>
+                </div>
+            </section>
+
+            <figure class="feature">
+                <span class="feature-badge">每日推荐</span>
+                <img src="images/day1.jpeg" alt="清明上河图（故博本）" fetchpriority="high">
+                <figcaption>
+                    <p class="feature-kicker">北宋 · 张择端</p>
+                    <h2>清明上河图</h2>
+                    <p>根据你的观赏记录做出推荐</p>
+                </figcaption>
+            </figure>
+
+            <section aria-labelledby="recommendTitle">
+                <div class="section-head">
+                    <h2 id="recommendTitle">热搜榜</h2>
+                    <span>全部榜单</span>
+                </div>
+                <div class="art-grid">
+                    <article class="art-card">
+                        <div class="art-thumb">
+                            <img src="images/search1.jpeg" alt="千里江山图" loading="lazy">
+                        </div>
+                        <h3>千里江山图</h3>
+                        <p>#1 本周热搜</p>
+                    </article>
+                    <article class="art-card">
+                        <div class="art-thumb">
+                            <img src="images/search2.jpg" alt="溪山行旅图" loading="lazy">
+                        </div>
+                        <h3>溪山行旅图</h3>
+                        <p>#2 本周热搜</p>
+                    </article>
+                    <article class="art-card">
+                        <div class="art-thumb">
+                            <img src="images/search3.jpg" alt="早春图" loading="lazy">
+                        </div>
+                        <h3>早春图</h3>
+                        <p>#3 本周热搜</p>
+                    </article>
+                    <article class="art-card">
+                        <div class="art-thumb">
+                            <img src="images/search4.jpeg" alt="簪花仕女图" loading="lazy">
+                        </div>
+                        <h3>簪花仕女图</h3>
+                        <p>#4 本周热搜</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="note">
+                <p class="note-kicker">Implementation · 03</p>
+                <h2>字体图标实现</h2>
+                <p>底部导航使用 iconfont 字体图标，通过 ::before 伪元素渲染。每个图标单独设置 font-size，保证视觉大小一致，颜色随 currentColor 变化。</p>
+                <a href="TYPENavigation.html">切换到 SVG 图标版本 →</a>
+            </section>
+
+            <p class="page-foot">固定导航 · 字体图标版本 · 图标资源：fonts/iconfont.css</p>
+        </main>
+    </div>
+
+    <nav class="tabbar" aria-label="底部导航">
+        <div class="tabbar-inner">
+            <button class="tab" type="button" data-label="首页">
+                <span class="tab-icon"><i class="iconfont icon-shouye" aria-hidden="true"></i></span>
+                <span class="tab-label">首页</span>
+            </button>
+            <button class="tab" type="button" data-label="视频">
+                <span class="tab-icon"><i class="iconfont icon-shipin" aria-hidden="true"></i></span>
+                <span class="tab-label">视频</span>
+            </button>
+            <button class="tab" type="button" data-label="搜索">
+                <span class="tab-icon"><i class="iconfont icon-sousuoxuanzhong" aria-hidden="true"></i></span>
+                <span class="tab-label">搜索</span>
+            </button>
+            <button class="tab" type="button" data-label="信封" aria-label="信封，8 条未读">
+                <span class="tab-icon">
+                    <i class="iconfont icon-xinfeng" aria-hidden="true"></i>
+                    <span class="badge" aria-hidden="true">8</span>
+                </span>
+                <span class="tab-label">信封</span>
+            </button>
+            <button class="tab" type="button" data-label="我的">
+                <span class="tab-icon"><i class="iconfont icon-user" aria-hidden="true"></i></span>
+                <span class="tab-label">我的</span>
+            </button>
+        </div>
+    </nav>
+
+</body>
+</html>

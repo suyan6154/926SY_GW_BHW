@@ -1,0 +1,542 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash */
+
+/* ============ 变量 ============ */
+:root {
+  --su_bg: #070b18;
+  --su_ink: #e9eefc;
+  --su_ink-dim: #97a5c4;
+  --su_line: rgba(148, 173, 255, 0.16);
+  --su_accent: #5ad1ff;
+  --su_accent-two: #a779ff;
+  --su_panel: rgba(18, 27, 50, 0.55);
+  --su_radius: 14px;
+  --su_max-width: 1080px;
+}
+
+/* ============ 基础 ============ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 520px at 6% -10%, rgba(90, 209, 255, 0.14), transparent 62%),
+    radial-gradient(760px 520px at 94% 0%, rgba(167, 121, 255, 0.14), transparent 64%),
+    var(--su_bg);
+  color: var(--su_ink);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ 头部 ============ */
+.su_news-header {
+  padding: 34px 24px 6px;
+}
+
+.su_news-header__inner {
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+}
+
+.su_back {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.su_back:hover {
+  color: var(--su_accent);
+  transform: translateX(-3px);
+}
+
+.su_news-header__eyebrow {
+  margin: 0 0 8px;
+  color: var(--su_accent);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.su_news-header__title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: linear-gradient(100deg, #ffffff 6%, var(--su_accent) 52%, var(--su_accent-two) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.su_news-header__desc {
+  margin: 10px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+}
+
+#su_totalCount {
+  color: var(--su_ink);
+  font-weight: 600;
+}
+
+/* ============ 主体 ============ */
+.su_news-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+  padding: 22px 24px 44px;
+}
+
+/* ============ 工具条 ============ */
+.su_toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_panel);
+}
+
+.su_filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.su_filter {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--su_ink-dim);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.su_filter:hover {
+  color: var(--su_ink);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.su_filter--active {
+  background: linear-gradient(120deg, rgba(90, 209, 255, 0.92), rgba(167, 121, 255, 0.92));
+  color: #06101f;
+  font-weight: 600;
+}
+
+.su_search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease;
+}
+
+.su_search:focus-within {
+  border-color: rgba(90, 209, 255, 0.55);
+}
+
+.su_search__icon {
+  color: var(--su_ink-dim);
+  font-size: 15px;
+}
+
+.su_search__input {
+  width: 180px;
+  border: none;
+  background: transparent;
+  color: var(--su_ink);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.su_search__input::placeholder {
+  color: rgba(151, 165, 196, 0.72);
+}
+
+/* ============ 分区标题 ============ */
+.su_block {
+  margin-top: 30px;
+}
+
+.su_block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--su_line);
+}
+
+.su_block__title {
+  position: relative;
+  margin: 0;
+  padding-left: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.su_block__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--su_accent), var(--su_accent-two));
+  transform: translateY(-50%);
+}
+
+.su_block__hint {
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+/* ============ 置顶要闻 ============ */
+.su_top-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.su_top-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_panel);
+  overflow: hidden;
+  transition: border-color 0.24s ease, transform 0.24s ease;
+}
+
+.su_top-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(90, 209, 255, 0.45);
+}
+
+.su_top-card__cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, rgba(90, 209, 255, 0.18), rgba(167, 121, 255, 0.18));
+}
+
+.su_top-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.su_top-card__flag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(167, 121, 255, 0.95), rgba(90, 209, 255, 0.95));
+  color: #06101f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.su_top-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.su_top-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.su_top-card__title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.su_top-card__summary {
+  margin: 0;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.su_top-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: auto;
+  color: rgba(151, 165, 196, 0.85);
+  font-size: 12px;
+}
+
+/* ============ 全部新闻（列表行） ============ */
+.su_list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.su_row {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  gap: 18px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--su_line);
+  transition: background 0.2s ease;
+}
+
+.su_row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.su_row__cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(90, 209, 255, 0.18), rgba(167, 121, 255, 0.18));
+}
+
+.su_row__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.su_cover--empty::after {
+  content: "图片加载失败";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--su_ink-dim);
+  font-size: 12px;
+}
+
+.su_row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.su_row__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.su_chip {
+  padding: 2px 9px;
+  border: 1px solid rgba(90, 209, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(90, 209, 255, 0.1);
+  color: var(--su_accent);
+  font-size: 12px;
+}
+
+.su_row__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.su_row:hover .su_row__title {
+  color: var(--su_accent);
+}
+
+.su_row__summary {
+  margin: 0;
+  color: var(--su_ink-dim);
+  font-size: 13.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.su_row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: rgba(151, 165, 196, 0.85);
+  font-size: 12px;
+}
+
+.su_list__empty {
+  margin: 0;
+  padding: 22px 4px;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+}
+
+/* ============ 骨架屏 ============ */
+.su_row--skeleton {
+  pointer-events: none;
+}
+
+.su_row--skeleton:hover {
+  background: none;
+}
+
+.su_skeleton {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: su_pulse 1.4s ease-in-out infinite;
+}
+
+.su_skeleton--sm {
+  width: 26%;
+}
+
+.su_skeleton--lg {
+  width: 68%;
+}
+
+.su_skeleton.su_row__cover {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+@keyframes su_pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============ 状态提示 ============ */
+.su_state-tip {
+  margin: 20px 0 0;
+  padding: 16px 18px;
+  border: 1px dashed var(--su_line);
+  border-radius: 12px;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  text-align: center;
+}
+
+.su_state-tip--error {
+  border-color: rgba(255, 120, 120, 0.45);
+  color: #ff9b9b;
+}
+
+/* ============ 页脚 ============ */
+.su_news-footer {
+  padding: 20px 24px 28px;
+  border-top: 1px solid var(--su_line);
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 900px) {
+  .su_top-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .su_news-header {
+    padding: 24px 18px 4px;
+  }
+
+  .su_news-main {
+    padding: 18px 18px 36px;
+  }
+
+  .su_toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .su_search {
+    width: 100%;
+  }
+
+  .su_search__input {
+    width: 100%;
+  }
+
+  .su_top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .su_row {
+    grid-template-columns: 112px 1fr;
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .su_row__summary {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su_top-card,
+  .su_row,
+  .su_row__title {
+    transition: none;
+  }
+
+  .su_skeleton {
+    animation: none;
+  }
+}
