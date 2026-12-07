@@ -3,7 +3,7 @@
 'use strict';
 
 /**
- * 新闻详情页：按 URL 参数 id 读取 su_news 单条，渲染正文段落与同分类相关新闻
+ * 资讯详情页：按 URL 参数 id 读取 su_news 单条，渲染正文段落与同分类相关资讯
  */
 (function su_initNewsDetailPage() {
   const su_client = window.supabase.createClient(
@@ -36,7 +36,7 @@
     return su_number >= 10000 ? (su_number / 10000).toFixed(1) + ' 万' : String(su_number);
   }
 
-  /** 显示状态提示（可附带返回新闻列表链接） */
+  /** 显示状态提示（可附带返回资讯列表链接） */
   function su_showTip(su_text, su_isError, su_withBackLink) {
     su_dom.su_tip.hidden = false;
     su_dom.su_tip.textContent = su_text;
@@ -45,7 +45,7 @@
       const su_backLink = document.createElement('a');
       su_backLink.className = 'su_state-tip__link';
       su_backLink.href = 'news.html';
-      su_backLink.textContent = '← 返回新闻列表';
+      su_backLink.textContent = '← 返回资讯列表';
       su_dom.su_tip.appendChild(document.createElement('br'));
       su_dom.su_tip.appendChild(su_backLink);
     }
@@ -141,7 +141,7 @@
     su_dom.su_article.append(su_cover, su_head, su_title, su_createMeta(su_item, 'su_detail-meta'), su_body);
   }
 
-  /** 相关新闻行（行式卡片，点击跳详情） */
+  /** 相关资讯行（行式卡片，点击跳详情） */
   function su_createRelatedRow(su_item) {
     const su_link = document.createElement('a');
     su_link.className = 'su_related-row';
@@ -176,7 +176,7 @@
       '<div class="su_skeleton su_skeleton--md"></div>';
   }
 
-  /** 相关新闻骨架屏 */
+  /** 相关资讯骨架屏 */
   function su_renderRelatedSkeleton() {
     su_dom.su_relatedSection.hidden = false;
     su_dom.su_relatedList.innerHTML = '';
@@ -192,7 +192,7 @@
     }
   }
 
-  /** 加载同分类相关新闻 */
+  /** 加载同分类相关资讯 */
   async function su_loadRelated(su_item) {
     if (!su_item.su_category) {
       su_dom.su_relatedSection.hidden = true;
@@ -209,12 +209,12 @@
       .limit(5);
 
     if (su_response.error) {
-      console.error('[su_news_detail] 相关新闻加载失败：', su_response.error);
+      console.error('[su_news_detail] 相关资讯加载失败：', su_response.error);
       su_dom.su_relatedSection.hidden = true;
       return;
     }
 
-    console.log('[su_news_detail] 服务器返回的相关新闻数据：', su_response.data);
+    console.log('[su_news_detail] 服务器返回的相关资讯数据：', su_response.data);
     const su_related = su_response.data || [];
     if (su_related.length === 0) {
       su_dom.su_relatedSection.hidden = true;
@@ -229,15 +229,15 @@
     su_dom.su_relatedList.appendChild(su_fragment);
   }
 
-  /** 按 id 加载新闻详情 */
+  /** 按 id 加载资讯详情 */
   async function su_loadDetail() {
     const su_rawId = new URLSearchParams(location.search).get('id');
     const su_id = su_rawId === null ? '' : su_rawId.trim();
     if (!su_id) {
-      console.error('[su_news_detail] 无效的新闻 id：', su_rawId);
+      console.error('[su_news_detail] 无效的资讯 id：', su_rawId);
       su_dom.su_article.hidden = true;
       su_dom.su_relatedSection.hidden = true;
-      su_showTip('新闻 id 无效，无法查看详情。', true, true);
+      su_showTip('资讯 id 无效，无法查看详情。', true, true);
       return;
     }
 
@@ -249,16 +249,16 @@
       .maybeSingle();
 
     if (su_response.error) {
-      console.error('[su_news_detail] 新闻详情加载失败：', su_response.error);
+      console.error('[su_news_detail] 资讯详情加载失败：', su_response.error);
       su_dom.su_article.hidden = true;
-      su_showTip('新闻详情加载失败，请稍后重试。', true, true);
+      su_showTip('资讯详情加载失败，请稍后重试。', true, true);
       return;
     }
 
-    console.log('[su_news_detail] 服务器返回的新闻详情数据：', su_response.data);
+    console.log('[su_news_detail] 服务器返回的资讯详情数据：', su_response.data);
     if (!su_response.data) {
       su_dom.su_article.hidden = true;
-      su_showTip('未找到该新闻，可能已被删除或 id 不存在。', false, true);
+      su_showTip('未找到该资讯，可能已被删除或 id 不存在。', false, true);
       return;
     }
 

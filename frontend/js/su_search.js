@@ -3,7 +3,7 @@
 'use strict';
 
 /**
- * 搜索结果页：同时检索 su_works（珍宝作品）与 su_news（新闻资讯）
+ * 搜索结果页：同时检索 su_works（珍宝作品）与 su_news（馆内资讯）
  * 关键词来源：URL 参数 ?kw= 或顶部输入框（input / 回车触发）
  * 每次搜索把关键词写入 localStorage 的 su_search_history（去重、最新在前、最多 10 条）
  */
@@ -244,7 +244,7 @@
     su_dom.su_workCount.textContent = '0 件';
     su_dom.su_newsCount.textContent = '0 条';
     su_dom.su_summary.textContent = '输入关键词开始搜索';
-    su_dom.su_globalEmpty.textContent = '在上方搜索框输入关键词，同时检索珍宝作品与新闻资讯。';
+    su_dom.su_globalEmpty.textContent = '在上方搜索框输入关键词，同时检索珍宝作品与馆内资讯。';
     su_dom.su_globalEmpty.hidden = false;
   }
 
@@ -271,13 +271,13 @@
       console.error('[su_search] 作品检索失败：', su_worksRes.error);
     }
     if (su_newsRes.error) {
-      console.error('[su_search] 新闻检索失败：', su_newsRes.error);
+      console.error('[su_search] 资讯检索失败：', su_newsRes.error);
     }
 
     const su_works = su_worksRes.error ? [] : su_worksRes.data || [];
     const su_news = su_newsRes.error ? [] : su_newsRes.data || [];
     console.log('[su_search] 作品检索结果：', su_works);
-    console.log('[su_search] 新闻检索结果：', su_news);
+    console.log('[su_search] 资讯检索结果：', su_news);
 
     su_renderResults(su_works, su_news, su_kw);
   }

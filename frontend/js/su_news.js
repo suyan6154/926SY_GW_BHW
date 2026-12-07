@@ -1,9 +1,9 @@
-/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash */
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash */
 
 'use strict';
 
 /**
- * 校园新闻列表：从 Supabase 读取 su_news 表，分区渲染（置顶要闻 + 全部新闻）
+ * 馆内资讯列表：从 Supabase 读取 su_news 表，分区渲染（置顶资讯 + 全部资讯）
  */
 (function su_initNewsPage() {
   const su_client = window.supabase.createClient(
@@ -100,7 +100,7 @@
     return su_link;
   }
 
-  /** 置顶要闻卡片 */
+  /** 置顶资讯卡片 */
   function su_createTopCard(su_item) {
     const su_card = document.createElement('article');
     su_card.className = 'su_top-card';
@@ -230,7 +230,7 @@
 
     if (su_visible.length === 0) {
       su_dom.su_topSection.hidden = true;
-      su_showTip('没有符合条件的新闻，试试更换分类或关键词。');
+      su_showTip('没有符合条件的资讯，试试更换分类或关键词。');
       return;
     }
 
@@ -244,7 +244,7 @@
     if (su_normalNews.length === 0) {
       const su_empty = document.createElement('p');
       su_empty.className = 'su_list__empty';
-      su_empty.textContent = '该筛选条件下的新闻均为置顶内容。';
+      su_empty.textContent = '该筛选条件下的资讯均为置顶内容。';
       su_dom.su_list.appendChild(su_empty);
       return;
     }
@@ -256,7 +256,7 @@
     su_dom.su_list.appendChild(su_fragment);
   }
 
-  /** 从 Supabase 读取新闻数据 */
+  /** 从 Supabase 读取资讯数据 */
   async function su_loadNews() {
     su_renderSkeleton();
     const su_response = await su_client
@@ -266,14 +266,14 @@
       .order('su_published_at', { ascending: false });
 
     if (su_response.error) {
-      console.error('[su_news] 新闻数据加载失败：', su_response.error);
+      console.error('[su_news] 资讯数据加载失败：', su_response.error);
       su_dom.su_list.innerHTML = '';
       su_dom.su_total.textContent = '0';
-      su_showTip('新闻加载失败，请稍后重试。', true);
+      su_showTip('资讯加载失败，请稍后重试。', true);
       return;
     }
 
-    console.log('[su_news] 服务器返回的新闻数据：', su_response.data);
+    console.log('[su_news] 服务器返回的资讯数据：', su_response.data);
     su_state.su_all = su_response.data || [];
     su_dom.su_total.textContent = String(su_state.su_all.length);
 

@@ -1,4 +1,4 @@
-# 数据库记录（su_database.md）
+﻿# 数据库记录（su_database.md）
 
 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash
 
@@ -346,3 +346,197 @@ union all select 'su_favorites', count(*) from public.su_favorites;
 - 注册成功：su_fn_register('su_yan01','test123456','suyan01@test.com')
   → {"code":0,"message":"ok","data":{"su_id":24,"su_username":"su_yan01",...}}
 - 用途：登录页端到端手工演示与验收；当前 su_users 数据量：22（20 模拟 + 2 测试账号）
+
+## 14. 馆内资讯主题化数据更新（2026-12-07）
+
+配合前端 news.html / news-detail.html 由"校园新闻"改造为"馆内资讯"主题，将 su_news 表 20 条模拟数据整体 UPDATE 为博物馆/书画馆藏主题资讯。
+
+- 新分类体系：展览 / 馆藏 / 活动 / 学术 / 公告 / 数字化（每类至少 2 条）
+- 更新字段：su_category、su_title、su_summary、su_author、su_cover_image
+- 保持原值不动：su_is_top、su_view_count、su_published_at（UPDATE 语句不涉及这些字段，置顶条目仍为 su_id 1、5、7）
+- su_cover_image 全部复用 frontend/images/ 下已存在的书画题材图片（list* 画单封面、search* 名作图、day* 每日一画图、中华珍宝馆.png 馆徽），不再使用原校园照片
+- 执行方式：supabase MCP execute_sql 按序逐条执行，共 20 条；执行后 su_news 仍为 20 条
+
+### 14.1 UPDATE 语句（execute_sql 按序执行）
+
+```sql
+UPDATE public.su_news
+SET su_category = '展览',
+    su_title = '「宋画小品特展」本周日在临展厅开幕',
+    su_summary = '本展从馆藏宋人册页与团扇小品中遴选真迹四十件，涵盖花鸟、山水、人物三类题材，并配合高清放大图版呈现笔触细节。展览周日开幕，展期两个月，凭门票免费参观，每日限流预约。',
+    su_author = '展览部 王砚秋',
+    su_cover_image = 'images/list2-1.webp'
+WHERE su_id = 1;
+
+UPDATE public.su_news
+SET su_category = '展览',
+    su_title = '「千里江山」青绿山水特展下月启幕',
+    su_summary = '特展以青绿山水为主题，除北宋名迹高清影像长卷外，还将展出明清仿古与当代再创作作品二十余件，并系统梳理矿物颜料与传统裱褙工艺。展期三个月，开幕当日策展人将在展厅提供首场导览。',
+    su_author = '展览部 王砚秋',
+    su_cover_image = 'images/search1.jpeg'
+WHERE su_id = 2;
+
+UPDATE public.su_news
+SET su_category = '馆藏',
+    su_title = '馆藏珍品｜《清明上河图》卷细读',
+    su_summary = '本期馆藏细读聚焦《清明上河图》，从虹桥、漕船与市招三个切入点讲解汴京市井生活的图像细节，并附高清局部图版。文章已在官网珍品栏目发布，欢迎到馆后按图索骥对照观看。',
+    su_author = '典藏部 沈知微',
+    su_cover_image = 'images/search8.jpeg'
+WHERE su_id = 3;
+
+UPDATE public.su_news
+SET su_category = '学术',
+    su_title = '学术讲座｜永乐宫壁画的搬迁与保护',
+    su_summary = '讲座邀请文物保护专家回顾永乐宫三清殿壁画上世纪的整体搬迁经过，结合近期检测数据介绍颜料层劣化机理与修复对策。周六下午两点在学术报告厅开讲，座位有限，需提前线上预约。',
+    su_author = '学术研究部 顾清言',
+    su_cover_image = 'images/search9.jpeg'
+WHERE su_id = 4;
+
+UPDATE public.su_news
+SET su_category = '馆藏',
+    su_title = '《富春山居图》全卷摹本限时公开观摩',
+    su_summary = '为配合山水画研究专题月，馆藏《富春山居图》全卷摹本自本周起在珍品厅限时展出两周，观众可分时段预约近距离观摩全卷铺陈与题跋位置。每日两场，每场限四十人，约满即止。',
+    su_author = '典藏部 沈知微',
+    su_cover_image = 'images/search5.jpeg'
+WHERE su_id = 5;
+
+UPDATE public.su_news
+SET su_category = '展览',
+    su_title = '「大唐风华」人物画专题展本周五启幕',
+    su_summary = '专题展以唐代人物画为中心，展出簪花仕女题材高清摹本及相关服饰、妆奁复原展品三十余件，解读唐代女性的仪容与生活图景。本周五开幕，展厅设互动体验区，欢迎观众前来打卡。',
+    su_author = '展览部 王砚秋',
+    su_cover_image = 'images/search4.jpeg'
+WHERE su_id = 6;
+
+UPDATE public.su_news
+SET su_category = '数字化',
+    su_title = '《兰亭序》高清数字档案上线数字馆',
+    su_summary = '数字化中心完成《兰亭序》神龙本八亿像素采集，逐字标注行气与涂改痕迹，并在数字馆开放全卷自由缩放浏览。上线首周同步推出书法名家逐段讲解音频，登录官网即可免费收听。',
+    su_author = '数字化中心 陆知远',
+    su_cover_image = 'images/search15.jpeg'
+WHERE su_id = 7;
+
+UPDATE public.su_news
+SET su_category = '馆藏',
+    su_title = '馆藏《韩熙载夜宴图》完成年度养护',
+    su_summary = '保管部近期完成《韩熙载夜宴图》摹本的年度养护，包括画心除尘、装裱边界检查与环境数据复核，五段宴乐场景均处于稳定状态。养护记录已归档，作品按恒温恒湿标准继续库房保存。',
+    su_author = '保管部 周叙',
+    su_cover_image = 'images/search12.jpeg'
+WHERE su_id = 8;
+
+UPDATE public.su_news
+SET su_category = '活动',
+    su_title = '碑帖拓片体验工作坊周末开课',
+    su_summary = '公共教育部推出碑帖拓片体验课，学员将在指导老师带领下，以馆藏《曹全碑》复制石为对象练习上纸、捶拓与揭纸的完整流程。周末共两期，每期两小时，材料由馆内提供，限二十人。',
+    su_author = '公共教育部 林小满',
+    su_cover_image = 'images/search13.jpeg'
+WHERE su_id = 9;
+
+UPDATE public.su_news
+SET su_category = '展览',
+    su_title = '「画中楼阁」建筑题材绘画专题展开展',
+    su_summary = '专题展汇集山水与界画中的楼阁意象，从高台楼阁到市井茶肆，呈现古代画家对建筑空间的观察方式，并设建筑模型对比展示。展览为期一个月，配套导览手册可在展厅入口免费领取。',
+    su_author = '展览部 王砚秋',
+    su_cover_image = 'images/list1-3.webp'
+WHERE su_id = 10;
+
+UPDATE public.su_news
+SET su_category = '公告',
+    su_title = '馆内志愿者与讲解员招募公告',
+    su_summary = '本馆面向社会招募周末志愿者与专项讲解员各十名，服务内容包括展厅秩序引导、重点展品讲解与数字设备使用协助，提供岗前培训与讲解词手册。报名截至本月底，可在官网填写申请表。',
+    su_author = '馆办公室',
+    su_cover_image = 'images/day2.jpeg'
+WHERE su_id = 11;
+
+UPDATE public.su_news
+SET su_category = '馆藏',
+    su_title = '馆藏《早春图》摹本解读寒林笔意',
+    su_summary = '《早春图》摹本现陈列于山水厅常设展线，本期解读聚焦画中主峰与寒林的处理方式，说明高远、深远、平远三段式构图如何统一于早春将醒的气氛之中，并附局部对比图版说明。',
+    su_author = '典藏部 沈知微',
+    su_cover_image = 'images/search3.jpg'
+WHERE su_id = 12;
+
+UPDATE public.su_news
+SET su_category = '公告',
+    su_title = '关于元旦假期开放时间调整的公告',
+    su_summary = '元旦假期本馆正常开放，开放时间延长至晚间八时，珍品厅与临展厅照常接待，每日线上预约名额增加五百个。假期后首个周一闭馆例检，其余开放安排不变，请观众合理安排到馆时间。',
+    su_author = '馆办公室',
+    su_cover_image = 'images/中华珍宝馆.png'
+WHERE su_id = 13;
+
+UPDATE public.su_news
+SET su_category = '展览',
+    su_title = '「秋山枫色」明清山水专题展周六开展',
+    su_summary = '专题展以秋景山水为线索，展出明清两代枫林、霜林题材作品十八件，《虞山枫林图》领衔主厅，梳理画家如何以朱砂与赭石表现层林尽染。周六开展，展厅设色彩样本对照区供体验。',
+    su_author = '展览部 王砚秋',
+    su_cover_image = 'images/day6.jpg'
+WHERE su_id = 14;
+
+UPDATE public.su_news
+SET su_category = '学术',
+    su_title = '《芥子园画传》版本源流研讨沙龙',
+    su_summary = '文献部组织专题沙龙，围绕《芥子园画传》初集与诸翻刻本的图版差异展开讨论，重点比对树谱与山石谱的套色印制方式。欢迎书画修复与美术史方向的师生报名，名额三十人。',
+    su_author = '文献部 苏文锦',
+    su_cover_image = 'images/search10.jpeg'
+WHERE su_id = 15;
+
+UPDATE public.su_news
+SET su_category = '馆藏',
+    su_title = '馆藏名迹｜《溪山行旅图》雨点皴细读',
+    su_summary = '本期细读聚焦《溪山行旅图》摹本，讲解雨点皴在主峰上的积墨层次，以及近景行旅队伍与巨嶂式主山形成的比例对照，说明山水画的观看顺序。高清局部已同步上线数字馆，可放大观摩。',
+    su_author = '典藏部 沈知微',
+    su_cover_image = 'images/search2.jpg'
+WHERE su_id = 16;
+
+UPDATE public.su_news
+SET su_category = '数字化',
+    su_title = '《沈周山水册》高清影像与题跋标注上线',
+    su_summary = '数字化中心完成《沈周山水册》十二开的高清采集，逐开标注题跋、印鉴与递藏信息，并支持并排比对不同开册的笔法差异。数字馆同步开放检索，输入篇名或印文即可定位对应画页。',
+    su_author = '数字化中心 陆知远',
+    su_cover_image = 'images/search6.jpeg'
+WHERE su_id = 17;
+
+UPDATE public.su_news
+SET su_category = '学术',
+    su_title = '学术讲座｜智永《真草千字文》临写要点',
+    su_summary = '讲座以智永《真草千字文》为范本，分析真书与草书并列书写的节奏转换，示范草法易混字例的分辨方法，并给出日常临习的进度建议。周日晚七点线上直播，回放七日内有效。',
+    su_author = '学术研究部 顾清言',
+    su_cover_image = 'images/search11.jpeg'
+WHERE su_id = 18;
+
+UPDATE public.su_news
+SET su_category = '活动',
+    su_title = '周末书法临摹体验课：从《圣教序》入门',
+    su_summary = '体验课面向零基础观众，以集王《圣教序》为临本，讲解单字外轮廓与行气的观察方法，现场提供笔墨、字帖与毛毡。课后作品可带回留念，每期限二十五人，需通过公众号预约。',
+    su_author = '公共教育部 林小满',
+    su_cover_image = 'images/search7.jpeg'
+WHERE su_id = 19;
+
+UPDATE public.su_news
+SET su_category = '学术',
+    su_title = '《中国美术史》馆本编写中期成果发布',
+    su_summary = '学术委员会发布馆本《中国美术史》宋代卷中期成果，含名迹年表修订稿与四十篇作品细读短文，现场展示写作体例与图版引用规范，并向观众征集修订意见。发布会在学术报告厅举行。',
+    su_author = '学术研究部 顾清言',
+    su_cover_image = 'images/list5-1.webp'
+WHERE su_id = 20;
+```
+
+### 14.2 分类分布核对
+
+| su_category | 对应 su_id | 条数 |
+|---|---|---|
+| 展览 | 1、2、6、10、14 | 5 |
+| 馆藏 | 3、5、8、12、16 | 5 |
+| 学术 | 4、15、18、20 | 4 |
+| 公告 | 11、13 | 2 |
+| 数字化 | 7、17 | 2 |
+| 活动 | 9、19 | 2 |
+
+执行后核对（可选）：
+
+```sql
+select su_category, count(*) from public.su_news group by su_category order by count(*) desc;
+-- 期望：展览 5 / 馆藏 5 / 学术 4 / 公告 2 / 数字化 2 / 活动 2，合计 20
+```
+
+同一份 SQL 已另存临时文件：`C:\Users\dino\AppData\Local\Temp\su_news_update.sql`（供主会话直接读取执行）。

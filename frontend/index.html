@@ -1,20 +1,22 @@
 <!DOCTYPE html>
-<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>苏妍 · 校园信息平台</title>
+  <title>苏妍 · 中华珍宝馆</title>
   <link rel="stylesheet" href="css/su_main.css">
+  <link rel="stylesheet" href="css/su_home.css">
+  <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
 </head>
 <body>
   <canvas id="su_canvas"></canvas>
 
   <header class="su_header">
     <div class="su_header__inner">
-      <p class="su_eyebrow">项目类别 · 自选</p>
-      <h1 class="su_title">苏妍 · 校园信息平台</h1>
-      <p class="su_subtitle">原生 HTML / CSS / JavaScript + Supabase</p>
+      <p class="su_eyebrow">项目作品 · 网站设计与实现</p>
+      <h1 class="su_title">中华珍宝馆</h1>
+      <p class="su_subtitle">中国书画珍品展示 · 原生 HTML/CSS/JS + Supabase</p>
       <div class="su_meta">
         <span class="su_meta__item"><span class="su_meta__label">姓名</span>苏妍</span>
         <span class="su_meta__item"><span class="su_meta__label">学号</span>24001010926</span>
@@ -24,17 +26,40 @@
   </header>
 
   <main class="su_main">
-    <div class="su_section-head">
-      <h2 class="su_section-title">页面导航</h2>
-      <p class="su_section-desc">导航入口 <span id="su_pageCount">0</span> 个</p>
+    <!-- 今日推荐 -->
+    <section id="su_recommendSection" class="su_recommend" aria-label="今日推荐">
+      <div class="su_section-head">
+        <h2 class="su_section-title">今日推荐</h2>
+        <p class="su_section-desc">馆方精选书画珍品 <span id="su_recCount">0</span> 件</p>
+      </div>
+      <div class="su_rec-wrap">
+        <div id="su_recTrack" class="su_rec-track"></div>
+        <button id="su_recPrev" class="su_rec-arrow su_rec-arrow--left" type="button" aria-label="向左滚动今日推荐">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button id="su_recNext" class="su_rec-arrow su_rec-arrow--right" type="button" aria-label="向右滚动今日推荐">
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p id="su_recEmpty" class="su_rec-note" hidden>今日暂无推荐作品，欢迎通过下方导览继续浏览。</p>
+      <p id="su_recError" class="su_rec-note" hidden>推荐作品加载失败，请刷新页面稍后重试。</p>
+    </section>
+
+    <!-- 全站导览 -->
+    <div class="su_section-head su_nav-head">
+      <h2 class="su_section-title">全站导览</h2>
+      <p class="su_section-desc">导览入口 <span id="su_pageCount">0</span> 个</p>
     </div>
-    <nav id="su_navGrid" class="su_nav-grid" aria-label="页面导航"></nav>
-    <p class="su_nav-empty">更多页面完成后会追加到上方导航中。</p>
+    <nav id="su_navGrid" class="su_nav-grid" aria-label="全站导览"></nav>
+    <p class="su_nav-empty">更多页面完成后会追加到上方导览中。</p>
   </main>
 
-  <footer class="su_footer">苏妍 · 24001010926 · 2026-11-30</footer>
+  <footer class="su_footer">苏妍 · 24001010926 · 2026-12-07</footer>
 
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
   <script src="js/su_bg.js"></script>
   <script src="js/su_nav.js"></script>
+  <script src="js/su_home_recommend.js"></script>
 </body>
 </html>

@@ -1,0 +1,266 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash */
+
+/* ============ 今日推荐 ============ */
+.su_recommend {
+  margin-top: 4px;
+}
+
+.su_rec-wrap {
+  position: relative;
+  margin-top: 26px;
+}
+
+.su_rec-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  padding: 4px 4px 14px;
+  margin: 0 -4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(90, 209, 255, 0.35) transparent;
+}
+
+.su_rec-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.su_rec-track::-webkit-scrollbar-thumb {
+  background: rgba(90, 209, 255, 0.35);
+  border-radius: 999px;
+}
+
+/* 推荐卡片 */
+.su_rec-card {
+  position: relative;
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_card-bg);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.su_rec-card:hover,
+.su_rec-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(90, 209, 255, 0.5);
+  box-shadow: 0 18px 42px -18px rgba(90, 209, 255, 0.55);
+  outline: none;
+}
+
+.su_rec-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.su_rec-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.su_rec-card:hover .su_rec-cover img {
+  transform: scale(1.05);
+}
+
+.su_rec-cover--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.su_rec-cover--empty i {
+  color: rgba(233, 238, 252, 0.4);
+  font-size: 30px;
+}
+
+.su_rec-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--su_accent), var(--su_accent-two));
+  color: #06101f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.su_rec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.su_rec-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.su_rec-meta {
+  margin: 0;
+  color: var(--su_ink-dim);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.su_rec-collection {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--su_accent);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.su_rec-collection i {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* 左右箭头 */
+.su_rec-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--su_line);
+  border-radius: 50%;
+  background: rgba(7, 11, 24, 0.72);
+  color: var(--su_ink);
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.24s ease, color 0.24s ease, background 0.24s ease;
+}
+
+.su_rec-arrow:hover,
+.su_rec-arrow:focus-visible {
+  border-color: rgba(90, 209, 255, 0.6);
+  background: rgba(90, 209, 255, 0.16);
+  color: var(--su_accent);
+  outline: none;
+}
+
+.su_rec-arrow--left {
+  left: 10px;
+}
+
+.su_rec-arrow--right {
+  right: 10px;
+}
+
+/* 加载骨架 */
+.su_rec-skeleton {
+  flex: 0 0 240px;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_card-bg);
+  overflow: hidden;
+}
+
+.su_rec-skeleton__cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(100deg, rgba(148, 173, 255, 0.07) 30%, rgba(148, 173, 255, 0.18) 50%, rgba(148, 173, 255, 0.07) 70%);
+  background-size: 200% 100%;
+  animation: su_recShimmer 1.4s ease-in-out infinite;
+}
+
+.su_rec-skeleton__line {
+  height: 14px;
+  margin: 16px;
+  border-radius: 7px;
+  background: linear-gradient(100deg, rgba(148, 173, 255, 0.07) 30%, rgba(148, 173, 255, 0.18) 50%, rgba(148, 173, 255, 0.07) 70%);
+  background-size: 200% 100%;
+  animation: su_recShimmer 1.4s ease-in-out infinite;
+}
+
+.su_rec-skeleton__line--short {
+  width: 55%;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+@keyframes su_recShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 空态 / 失败提示 */
+.su_rec-note {
+  margin: 26px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+}
+
+/* 全站导览与推荐区之间的间距 */
+.su_nav-head {
+  margin-top: 52px;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 640px) {
+  .su_rec-card,
+  .su_rec-skeleton {
+    flex-basis: 200px;
+  }
+
+  .su_rec-arrow {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .su_nav-head {
+    margin-top: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su_rec-card,
+  .su_rec-cover img,
+  .su_rec-arrow {
+    transition: none;
+  }
+
+  .su_rec-track {
+    scroll-behavior: auto;
+  }
+
+  .su_rec-skeleton__cover,
+  .su_rec-skeleton__line {
+    animation: none;
+  }
+}

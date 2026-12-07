@@ -1,4 +1,4 @@
-/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash */
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash */
 
 'use strict';
 
@@ -30,9 +30,9 @@ const su_pages = [
     ]
   },
   {
-    su_title: '校园新闻',
+    su_title: '馆内资讯',
     su_file: 'news.html',
-    su_desc: '从 Supabase 读取校园新闻，支持分类筛选、关键词搜索与置顶展示。',
+    su_desc: '从 Supabase 读取馆内展览与馆藏资讯，支持分类筛选、关键词搜索与置顶展示。',
     su_tags: ['Supabase', '列表']
   },
   {
@@ -132,7 +132,7 @@ function su_renderNav() {
 
   const su_hintCard = document.createElement('div');
   su_hintCard.className = 'su_card su_card--hint';
-  su_hintCard.textContent = '更多页面开发中…';
+  su_hintCard.textContent = '后台管理开发中…';
   su_navGrid.appendChild(su_hintCard);
 
   su_pageCount.textContent = su_pages.length;
