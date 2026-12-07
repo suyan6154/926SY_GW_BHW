@@ -22,6 +22,20 @@
 
     <article id="su_detailArticle" class="su_detail-article" hidden></article>
 
+    <section id="su_aiNewsSection" class="su_ai_news">
+      <h2 class="su_ai_news__title">AI 资讯解读</h2>
+      <p class="su_ai_news__desc">由馆内 AI 结合数据库资料生成本条资讯的要点解读，仅供参考</p>
+      <div id="su_aiNewsContent" class="su_ai_news__content" hidden>
+        <p id="su_aiNewsReply" class="su_ai_news__reply"></p>
+      </div>
+      <div id="su_aiNewsSources" class="su_ai_news__sources" hidden>
+        <p class="su_ai_news__sources-title">📚 数据来源</p>
+        <div id="su_aiNewsChips" class="su_ai_news__chips"></div>
+      </div>
+      <p id="su_aiNewsError" class="su_ai_news__error" hidden></p>
+      <button id="su_aiNewsBtn" type="button" class="su_ai_news__btn">生成 AI 解读</button>
+    </section>
+
     <section id="su_relatedSection" class="su_block" hidden>
       <div class="su_block__head">
         <h2 class="su_block__title">相关资讯</h2>
@@ -36,6 +50,7 @@
   <script src="js/libs/supabase.js"></script>
   <script src="js/su_config.js"></script>
   <script src="js/su_news_detail.js"></script>
+  <script src="js/su_ai_news.js"></script>
   <script src="js/su_ai_chat.js" defer></script>
 </body>
 </html>
