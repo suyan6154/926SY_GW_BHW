@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理 · 苏妍 · 中华珍宝馆</title>
+  <link rel="stylesheet" href="css/su_admin.css?v=20261207">
+</head>
+<body>
+  <!-- 登录拦截面板（未登录 / 登录失效时显示） -->
+  <div id="su_gateMask" class="su_gate" hidden>
+    <div class="su_gate-card">
+      <span class="su_gate-dot" aria-hidden="true"></span>
+      <h2 id="su_gateTitle" class="su_gate-title">请先登录</h2>
+      <p id="su_gateText" class="su_gate-text">即将跳转到登录页…</p>
+    </div>
+  </div>
+
+  <!-- 顶部页头 -->
+  <header class="su_admin-topbar">
+    <div class="su_admin-brand">中华珍宝馆 · 后台管理</div>
+    <div class="su_admin-user">
+      <span id="su_adminUsername" class="su_admin-username">--</span>
+      <button id="su_logoutBtn" type="button" class="su_logout-btn">退出登录</button>
+    </div>
+  </header>
+
+  <!-- 左侧固定侧栏导航 -->
+  <aside class="su_admin-side">
+    <nav class="su_side-nav">
+      <button type="button" class="su_side-btn su_side-btn--active" data-view="dashboard">仪表盘</button>
+      <button type="button" class="su_side-btn" data-view="works">珍宝作品</button>
+      <button type="button" class="su_side-btn" data-view="categories">分类管理</button>
+      <button type="button" class="su_side-btn" data-view="news">资讯管理</button>
+    </nav>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="su_admin-main">
+    <!-- 仪表盘 -->
+    <section id="su_viewDashboard" class="su_view">
+      <div class="su_stat-grid">
+        <div class="su_stat-card">
+          <p class="su_stat-card__label">作品总数</p>
+          <p class="su_stat-card__num" id="su_statWorks">--</p>
+        </div>
+        <div class="su_stat-card">
+          <p class="su_stat-card__label">资讯总数</p>
+          <p class="su_stat-card__num" id="su_statNews">--</p>
+        </div>
+        <div class="su_stat-card">
+          <p class="su_stat-card__label">用户总数</p>
+          <p class="su_stat-card__num" id="su_statUsers">--</p>
+        </div>
+        <div class="su_stat-card">
+          <p class="su_stat-card__label">收藏总数</p>
+          <p class="su_stat-card__num" id="su_statFavs">--</p>
+        </div>
+      </div>
+      <div class="su_chart-grid">
+        <div class="su_chart-card">
+          <h3 class="su_chart-card__title">各分类作品数量</h3>
+          <div id="su_chartCategory" class="su_chart"></div>
+        </div>
+        <div class="su_chart-card">
+          <h3 class="su_chart-card__title">资讯近 7 天发布量</h3>
+          <div id="su_chartNews" class="su_chart"></div>
+        </div>
+      </div>
+      <p id="su_statsError" class="su_stats-error" hidden></p>
+    </section>
+
+    <!-- 三实体管理（共用一套列表逻辑，由 JS 配置化渲染） -->
+    <section id="su_viewEntity" class="su_view" hidden>
+      <div class="su_entity-head">
+        <h2 id="su_entityTitle" class="su_entity-title">珍宝作品</h2>
+        <button id="su_addBtn" type="button" class="su_add-btn">新增作品</button>
+      </div>
+      <div class="su_entity-toolbar">
+        <input id="su_searchInput" class="su_search-input" type="search" placeholder="搜索" autocomplete="off">
+        <p id="su_listMsg" class="su_list-msg" hidden></p>
+      </div>
+      <div class="su_table-card">
+        <table class="su_table">
+          <thead id="su_tableHead"></thead>
+          <tbody id="su_tableBody"></tbody>
+        </table>
+      </div>
+      <div id="su_pager" class="su_pager"></div>
+      <p id="su_pagerInfo" class="su_pager-info"></p>
+    </section>
+  </main>
+
+  <!-- 新增 / 编辑弹窗 -->
+  <div id="su_modalMask" class="su_modal-mask" hidden>
+    <div class="su_modal" role="dialog" aria-modal="true" aria-labelledby="su_modalTitle">
+      <div class="su_modal-head">
+        <h3 id="su_modalTitle" class="su_modal-title">新增</h3>
+        <button id="su_modalClose" type="button" class="su_modal-close" aria-label="关闭">×</button>
+      </div>
+      <form id="su_entityForm" class="su_form" novalidate>
+        <div id="su_formFields"></div>
+        <p id="su_formMsg" class="su_form-msg" hidden></p>
+        <div class="su_modal-foot">
+          <button id="su_cancelBtn" type="button" class="su_btn su_btn--ghost">取消</button>
+          <button id="su_saveBtn" type="submit" class="su_btn su_btn--primary">保 存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="su_admin-footer">苏妍 · 24001010926 · 2026-12-07</footer>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/libs/echarts.min.js"></script>
+  <script src="js/su_admin.js"></script>
+</body>
+</html>

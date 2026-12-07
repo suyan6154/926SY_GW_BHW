@@ -612,3 +612,375 @@ select (select count(*) from public.su_works) as works_total,          -- 40
        (select count(*) from public.su_news n
          where n.su_cover_image in (select su_image from public.su_works)) as overlap; -- 0（资讯与珍宝零重合）
 ```
+
+## 16. 阶段4 管理接口与统计接口（2026-12-07）
+
+> 执行方式：supabase MCP `execute_sql`，`CREATE OR REPLACE` 三个函数。
+> 前端经 PostgREST RPC 调用：`POST https://zeeaklvrdsqhkgxznkzg.supabase.co/rest/v1/rpc/<函数名>`，
+> 头部携带 publishable key（`frontend/js/su_config.js`），body 为 JSON 参数。
+> 约定：所有函数返回 `{code, message, data}`；`code=0` 成功，401 未登录，400 参数错误，404 不存在，409 冲突，500 异常。
+
+### 16.1 升级 `su_fn_login`：token 改为确定性签名（供管理接口校验）
+
+> 原 token 混入 `now()` 无法复算校验；现改为 `'su_' || su_id || '_' || sha256(su_id || su_username || 'su_salt_926')`，
+> 服务端（`su_fn_admin_save`）可按同一公式重算比对。密码 sha256 校验与 401 返回逻辑不变。
+
+```sql
+create or replace function public.su_fn_login(p_username text, p_password text)
+returns json
+language plpgsql
+security definer
+set search_path to 'public', 'extensions'
+as $function$
+declare
+  v_user public.su_users;
+begin
+  select * into v_user from public.su_users
+    where su_username = btrim(p_username)
+      and su_password_hash = encode(digest(convert_to(p_password, 'UTF8'), 'sha256'), 'hex')
+    limit 1;
+
+  if v_user.su_id is null then
+    return json_build_object('code', 401, 'message', '用户名或密码错误', 'data', null);
+  end if;
+
+  return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object(
+    'su_id', v_user.su_id,
+    'su_username', v_user.su_username,
+    'su_email', v_user.su_email,
+    'su_avatar', v_user.su_avatar,
+    'su_token', 'su_' || v_user.su_id::text || '_' || encode(digest(convert_to(v_user.su_id::text || v_user.su_username || 'su_salt_926', 'UTF8'), 'sha256'), 'hex')
+  ));
+end;
+$function$;
+```
+
+### 16.2 新增 `su_fn_admin_save`：统一管理接口（SECURITY DEFINER，绕过 RLS）
+
+> 鉴权：按 `p_user_id` 查用户名并重算确定性 token 与 `p_token` 比对；
+> `p_entity` 支持 works/categories/news，`p_action` 支持 add/update/delete；
+> update 仅更新 `p_data` 中提供的字段；任何异常统一返回 `{code:500, message:SQLERRM}`。
+
+```sql
+create or replace function public.su_fn_admin_save(
+  p_user_id bigint,
+  p_token text,
+  p_entity text,
+  p_action text,
+  p_data jsonb
+)
+returns json
+language plpgsql
+security definer
+set search_path to 'public', 'extensions'
+as $function$
+declare
+  v_username text;
+  v_expected_token text;
+  v_id bigint;
+  v_cnt bigint;
+  v_exists boolean;
+begin
+  -- 1. 鉴权：查用户并重算确定性 token
+  if p_user_id is null or p_token is null then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  select su_username into v_username
+    from public.su_users
+    where su_id = p_user_id
+    limit 1;
+  if v_username is null then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  v_expected_token := 'su_' || p_user_id::text || '_' ||
+    encode(digest(convert_to(p_user_id::text || v_username || 'su_salt_926', 'UTF8'), 'sha256'), 'hex');
+  if p_token <> v_expected_token then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  -- 2. entity / action 校验
+  if coalesce(p_entity, '') not in ('works', 'categories', 'news') then
+    return json_build_object('code', 400, 'message', '未知实体', 'data', null);
+  end if;
+  if coalesce(p_action, '') not in ('add', 'update', 'delete') then
+    return json_build_object('code', 400, 'message', '未知操作', 'data', null);
+  end if;
+
+  ---------------------------------------------------------------- works
+  if p_entity = 'works' then
+    if p_action = 'add' then
+      select exists(select 1 from public.su_categories
+                    where su_id = (p_data->>'su_category_id')::bigint) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 400, 'message', '分类不存在', 'data', null);
+      end if;
+
+      insert into public.su_works
+        (su_title, su_category_id, su_dynasty, su_author, su_description,
+         su_background, su_image, su_width_mm, su_height_mm, su_collection)
+      values
+        (coalesce(p_data->>'su_title', ''),
+         (p_data->>'su_category_id')::bigint,
+         coalesce(p_data->>'su_dynasty', ''),
+         coalesce(p_data->>'su_author', ''),
+         coalesce(p_data->>'su_description', ''),
+         p_data->>'su_background',
+         coalesce(p_data->>'su_image', ''),
+         nullif(p_data->>'su_width_mm', '')::integer,
+         nullif(p_data->>'su_height_mm', '')::integer,
+         p_data->>'su_collection')
+      returning su_id into v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    elsif p_action = 'update' then
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少作品 su_id', 'data', null);
+      end if;
+      select exists(select 1 from public.su_works where su_id = v_id) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 404, 'message', '作品不存在', 'data', null);
+      end if;
+
+      update public.su_works set
+        su_title          = case when p_data ? 'su_title'          then p_data->>'su_title'                    else su_title end,
+        su_category_id    = case when p_data ? 'su_category_id'    then (p_data->>'su_category_id')::bigint    else su_category_id end,
+        su_dynasty        = case when p_data ? 'su_dynasty'        then p_data->>'su_dynasty'                  else su_dynasty end,
+        su_author         = case when p_data ? 'su_author'         then p_data->>'su_author'                   else su_author end,
+        su_description    = case when p_data ? 'su_description'    then p_data->>'su_description'              else su_description end,
+        su_background     = case when p_data ? 'su_background'     then p_data->>'su_background'               else su_background end,
+        su_image          = case when p_data ? 'su_image'          then p_data->>'su_image'                    else su_image end,
+        su_width_mm       = case when p_data ? 'su_width_mm'       then (p_data->>'su_width_mm')::integer      else su_width_mm end,
+        su_height_mm      = case when p_data ? 'su_height_mm'      then (p_data->>'su_height_mm')::integer     else su_height_mm end,
+        su_collection     = case when p_data ? 'su_collection'     then p_data->>'su_collection'               else su_collection end,
+        su_is_recommended = case when p_data ? 'su_is_recommended' then coalesce((p_data->>'su_is_recommended')::boolean, false) else su_is_recommended end
+      where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    else -- delete
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少作品 su_id', 'data', null);
+      end if;
+
+      delete from public.su_favorites where su_work_id = v_id;
+      delete from public.su_works where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+    end if;
+
+  ----------------------------------------------------------- categories
+  elsif p_entity = 'categories' then
+    if p_action = 'add' then
+      if coalesce(p_data->>'su_name', '') = '' then
+        return json_build_object('code', 400, 'message', '分类名称不能为空', 'data', null);
+      end if;
+      select exists(select 1 from public.su_categories where su_name = p_data->>'su_name') into v_exists;
+      if v_exists then
+        return json_build_object('code', 409, 'message', '分类名称已存在', 'data', null);
+      end if;
+
+      insert into public.su_categories (su_name, su_icon, su_sort)
+      values (p_data->>'su_name', p_data->>'su_icon', coalesce((p_data->>'su_sort')::integer, 0))
+      returning su_id into v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    elsif p_action = 'update' then
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少分类 su_id', 'data', null);
+      end if;
+      select exists(select 1 from public.su_categories where su_id = v_id) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 404, 'message', '分类不存在', 'data', null);
+      end if;
+
+      if p_data->>'su_name' is not null then
+        select count(*) into v_cnt from public.su_categories
+          where su_name = p_data->>'su_name' and su_id <> v_id;
+        if v_cnt > 0 then
+          return json_build_object('code', 409, 'message', '分类名称已存在', 'data', null);
+        end if;
+      end if;
+
+      update public.su_categories set
+        su_name = case when p_data ? 'su_name' then p_data->>'su_name'           else su_name end,
+        su_icon = case when p_data ? 'su_icon' then p_data->>'su_icon'           else su_icon end,
+        su_sort = case when p_data ? 'su_sort' then (p_data->>'su_sort')::integer else su_sort end
+      where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    else -- delete
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少分类 su_id', 'data', null);
+      end if;
+
+      select count(*) into v_cnt from public.su_works where su_category_id = v_id;
+      if v_cnt > 0 then
+        return json_build_object('code', 409, 'message', '该分类下仍有 ' || v_cnt::text || ' 件作品，无法删除', 'data', null);
+      end if;
+
+      delete from public.su_categories where su_id = v_id;
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+    end if;
+
+  ------------------------------------------------------------------ news
+  else -- p_entity = 'news'
+    if p_action = 'add' then
+      insert into public.su_news
+        (su_title, su_summary, su_category, su_author, su_cover_image, su_is_top)
+      values
+        (coalesce(p_data->>'su_title', ''),
+         coalesce(p_data->>'su_summary', ''),
+         coalesce(p_data->>'su_category', ''),
+         coalesce(p_data->>'su_author', ''),
+         p_data->>'su_cover_image',
+         coalesce((p_data->>'su_is_top')::boolean, false))
+      returning su_id into v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    elsif p_action = 'update' then
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少资讯 su_id', 'data', null);
+      end if;
+      select exists(select 1 from public.su_news where su_id = v_id) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 404, 'message', '资讯不存在', 'data', null);
+      end if;
+
+      update public.su_news set
+        su_title       = case when p_data ? 'su_title'       then p_data->>'su_title'                    else su_title end,
+        su_summary     = case when p_data ? 'su_summary'     then p_data->>'su_summary'                  else su_summary end,
+        su_category    = case when p_data ? 'su_category'    then p_data->>'su_category'                 else su_category end,
+        su_author      = case when p_data ? 'su_author'      then p_data->>'su_author'                   else su_author end,
+        su_cover_image = case when p_data ? 'su_cover_image' then p_data->>'su_cover_image'              else su_cover_image end,
+        su_is_top      = case when p_data ? 'su_is_top'      then coalesce((p_data->>'su_is_top')::boolean, false) else su_is_top end
+      where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    else -- delete
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少资讯 su_id', 'data', null);
+      end if;
+
+      delete from public.su_news where su_id = v_id;
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+    end if;
+  end if;
+
+exception
+  when others then
+    return json_build_object('code', 500, 'message', sqlerrm, 'data', null);
+end;
+$function$;
+```
+
+### 16.3 新增 `su_fn_stats`：统计接口（无需鉴权，SECURITY DEFINER 避免 RLS 干扰）
+
+> 返回四项总数 + 分类计数（左联作品，0 计数分类保留，按 su_sort 排序）+
+> 朝代计数（按数量降序，最多 10）+ 近 7 天资讯发布数（按日补 0，升序）。
+
+```sql
+create or replace function public.su_fn_stats()
+returns json
+language plpgsql
+security definer
+set search_path to 'public', 'extensions'
+as $function$
+declare
+  v_result json;
+begin
+  select json_build_object(
+    'code', 0,
+    'message', 'ok',
+    'data', json_build_object(
+      'works_total', (select count(*) from public.su_works),
+      'news_total', (select count(*) from public.su_news),
+      'users_total', (select count(*) from public.su_users),
+      'favorites_total', (select count(*) from public.su_favorites),
+      'category_counts', (
+        select coalesce(json_agg(json_build_object('su_name', c.su_name, 'count', coalesce(w.cnt, 0)) order by c.su_sort, c.su_id), '[]'::json)
+        from public.su_categories c
+        left join (
+          select su_category_id, count(*) as cnt
+          from public.su_works
+          group by su_category_id
+        ) w on w.su_category_id = c.su_id
+      ),
+      'dynasty_counts', (
+        select coalesce(json_agg(json_build_object('su_dynasty', d.su_dynasty, 'count', d.cnt)), '[]'::json)
+        from (
+          select su_dynasty, count(*) as cnt
+          from public.su_works
+          group by su_dynasty
+          order by cnt desc, su_dynasty
+          limit 10
+        ) d
+      ),
+      'news_recent', (
+        select coalesce(json_agg(json_build_object('day', to_char(g.day, 'YYYY-MM-DD'), 'count', coalesce(n.cnt, 0)) order by g.day), '[]'::json)
+        from generate_series(current_date - 6, current_date, interval '1 day') as g(day)
+        left join (
+          select su_published_at::date as pub_day, count(*) as cnt
+          from public.su_news
+          group by su_published_at::date
+        ) n on n.pub_day = g.day::date
+      )
+    )
+  ) into v_result;
+
+  return v_result;
+exception
+  when others then
+    return json_build_object('code', 500, 'message', sqlerrm, 'data', null);
+end;
+$function$;
+```
+
+### 16.4 测试结论（curl --data-binary @file + publishable key，全部通过）
+
+| # | 测试内容 | 期望 | 实际结果 |
+|---|---|---|---|
+| 1 | `su_fn_login(su_yan01/test123456)` | code 0，确定性 token | code 0，token=`su_24_0de3634de9e0b17f3c4e1d04644a66b6e38011786f0eea4876157f4859c72ebc`，与本地重算 sha256('24su_yan01su_salt_926') 完全一致 |
+| 2 | works add（`su_test_临时作品_阶段四`，分类 1） | code 0 | code 0，`data.su_id=41` |
+| 2 | works update（su_id 41，改标题+改 su_width_mm，仅更新提供字段） | code 0 | code 0，`data.su_id=41` |
+| 2 | works delete（su_id 41，先删 su_favorites 引用再删作品） | code 0 | code 0，`data.su_id=41` |
+| 3 | 错误 token 调用 admin_save | code 401 | code 401，`未登录或登录已失效`，data=null |
+| 4 | categories add 重名 `山水画` | code 409 | code 409，`分类名称已存在` |
+| 4 | categories delete `山水画`（su_id 1，被作品引用） | code 409 | code 409，`该分类下仍有 10 件作品，无法删除` |
+| 4 | categories add `su_test_测试分类` → delete | code 0 / 0 | add 得 su_id=21，delete code 0 |
+| 5 | news add `su_test_临时资讯_阶段四` | code 0 | code 0，`data.su_id=21` |
+| 5 | news update（su_id 21，改标题+置顶） | code 0 | code 0 |
+| 5 | news delete（su_id 21） | code 0 | code 0 |
+| 6 | `su_fn_stats()` | code 0，works_total=40 | code 0：works_total 40、news_total 20、users_total 23（清理前）、favorites_total 20；category_counts 20 项按 su_sort 排序，0 计数分类（白描/篆刻/简牍帛书/织绣/器物纹样/文房清供）均保留；dynasty_counts 降序前 10（北宋 13 居首）；news_recent 近 7 天（2026-12-01~12-07）逐日补 0（现有 20 条资讯发布于 2026-11-03~11-28，补 0 逻辑正确） |
+
+### 16.5 测试数据清理与最终核对
+
+```sql
+-- 清理早前阶段遗留的探测用户（无收藏、无作品引用；含条件防止误删）
+delete from public.su_users where su_id = 23 and su_username like 'su_probe_%';
+-- works add/delete、news add/delete、categories add/delete 的 su_test_ 数据均经接口删除，无需额外 SQL
+
+-- 最终核对
+select (select count(*) from public.su_works)      as works_n,  -- 40
+       (select count(*) from public.su_news)       as news_n,   -- 20
+       (select count(*) from public.su_categories) as cats_n,   -- 20
+       (select count(*) from public.su_users)      as users_n,  -- 22（20 模拟 + su_yan01 + suyan）
+       (select count(*) from public.su_favorites)  as favs_n,   -- 20
+       (select count(*) from public.su_works      where su_title  like 'su_test_%') +
+       (select count(*) from public.su_news       where su_title  like 'su_test_%') +
+       (select count(*) from public.su_categories where su_name   like 'su_test_%') +
+       (select count(*) from public.su_users      where su_username like 'su_probe_%'
+                                                       or su_username like 'su_test_%') as leftovers; -- 0
+```
