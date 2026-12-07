@@ -163,3 +163,15 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 ## 2026-12-07 19:45:00 | 模型：GLM-5.3-Flash
 
 进入阶段 5 AI 能力：部署 Supabase Edge Function su-ai-guide 作为硅基流动 DeepSeek（deepseek-ai/DeepSeek-V4-Flash）服务端代理，API key 仅存服务端函数内不出现在任何前端文件；POST 接收作品标题/朝代/作者/分类，生成 200-300 字赏画导览，统一返回 {code,message,data}，处理 CORS 与 OPTIONS；art-detail.html 新增 AI 赏画导览区块（按钮触发、加载态、行内错误提示、结果展示），新增 su_ai_guide.js；浏览器端到端验证生成内容展示。
+
+## 2026-12-07 20:10:00 | 模型：GLM-5.3-Flash
+
+阶段 5 增补两个 AI 功能（treasure.html 不修改）：1) AI 客服问答——部署 Edge Function su-ai-chat（小珍人设，多轮对话，messages 历史拼接，统一 {code,message,data} 返回）；前端悬浮客服组件 su_ai_chat.js/su_ai_chat.css（右下角悬浮按钮+对话面板+多轮气泡+Enter 发送+加载态），功能页引入，treasure.html 由桥接脚本动态注入客服资源，不改其文件；2) 智能推荐——art-detail 详情页 AI 导览下方新增推荐区块，候选策略为同分类优先、同朝代补足、高浏览量兜底，排除当前作品，随机洗牌展示 4 张固定尺寸卡片（封面固定 150px），提供换一批按钮循环轮换。
+
+## 2026-12-07（AI 客服前端） | 模型：GLM-5.3-Flash
+
+在 frontend/ 开发全局 AI 客服悬浮组件：1) 新建 js/su_ai_chat.js + css/su_ai_chat.css——右下角 56px 金棕悬浮球（白色对话气泡 SVG，hover 微放大，点击开合面板）；面板 340×460（移动端宽 calc(100vw-32px)）白底 1px #e5e5e5 描边圆角 12px 轻阴影，头部金棕细条+"小珍 · AI 客服"+关闭×，消息区滚动（assistant 左白底、user 右金棕底白字、圆角 12px 最大宽 80%），底部输入区 input+金棕发送按钮、Enter 发送、空输入不发；打开面板显示本地固定欢迎语；发送流程 user 气泡→三点加载气泡→回复替换；维护 su_history（user/assistant 交替，最多 8 条随请求发送）；请求期间禁止重复发送；通过 window.supabase.createClient(window.su_config.su_supabaseUrl, window.su_config.su_supabaseKey) 调 Edge Function su-ai-chat（body: {su_messages:[…]}），code===0 取 data.data.su_reply，否则提示"小珍暂时走神了，请稍后再问"；window.supabase 不存在则 console.error 不初始化。2) index/gallery/news/news-detail/search/profile/login/register/about/art-detail 十个页面各加 css link（css/su_ai_chat.css?v=20261207）与 script（js/su_ai_chat.js defer），art-detail.html 仅在 </body> 前追加这两行。3) js/su_treasure_bridge.js 在 su_start() 顶栏接线后动态注入 link+script（console.log"AI 客服已注入 treasure 页"），treasure.html 零改动。规范：头注释 2026-12-07 GLM-5.3-Flash、use strict、全 su_ 前缀、数据与错误 console 输出、禁 CDN、node --check 校验、git diff 确认 treasure.html 未改动。
+
+## 2026-12-07 20:40:00 | 模型：GLM-5.3-Flash
+
+在 frontend/art-detail.html 及配套文件实现"智能推荐"区块：AI 赏画导览区块（su_ai-guide）之后新增"智能推荐"区块——标题"智能推荐"+说明"根据本件作品的分类与朝代为你挑选"+右侧描边胶囊"换一批"按钮；4 张卡片一行（grid 4 列，<900px 2 列，<560px 1 列），封面固定高度 150px（img object-fit cover、容器 overflow hidden，禁止 aspect-ratio 撑高），标题与"朝代·作者"各一行省略，整卡 <a> 跳 art-detail.html?id=当前推荐作品 su_id，白底描边 10px 圆角 hover 轻浮起。数据策略：window.supabase.createClient(window.su_config.su_supabaseUrl, window.su_config.su_supabaseKey) 查询 su_works（su_id,su_title,su_dynasty,su_author,su_image,su_category_id,su_view_count，联表 su_categories(su_name)）；先等详情加载（轮询 URL su_id 与 #su_infoTitle 非空，最多 8s），当前作品分类/朝代从已渲染 DOM（#su_tagCategory span / #su_tagDynasty span）读取；候选=排除当前 su_id，排序权重：分类名相同>朝代文本相同>su_view_count 降序，同权重内随机；取前 4 展示，"换一批"从剩余候选继续取 4，取尽后重新洗牌全量候选再来一轮；加载失败/无候选显示行内提示，不阻塞页面。新建 js/su_recommend.js（头注释 2026-12-07 GLM-5.3-Flash、use strict、全 su_ 前缀、接口数据与错误 console.log/console.error、禁止 CDN）；样式追加到 css/su_art_detail.css 末尾（前缀 su_rec2-，避免与已有 su_rec 轮播类冲突），区块标题风格对齐 su_ai-guide 区块；art-detail.html 在 su_ai_guide.js 引用之后、</body> 前加 <script src="js/su_recommend.js"></script>；node --check 校验；不修改 treasure.html、js/su_ai_chat.js、js/su_treasure_bridge.js 及其他无关文件。

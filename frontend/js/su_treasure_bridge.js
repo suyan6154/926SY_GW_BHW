@@ -56,6 +56,23 @@
   }
 
   /**
+   * 动态注入全局 AI 客服组件（css + js），treasure.html 本身零改动；
+   * 组件脚本内部自带 window.supabase 缺失防御
+   */
+  function su_injectAiChat() {
+    var su_link = document.createElement('link');
+    su_link.rel = 'stylesheet';
+    su_link.href = 'css/su_ai_chat.css?v=20261207';
+    document.head.appendChild(su_link);
+
+    var su_chat = document.createElement('script');
+    su_chat.src = 'js/su_ai_chat.js';
+    document.body.appendChild(su_chat);
+
+    console.log(su_logTag + ' AI 客服已注入 treasure 页');
+  }
+
+  /**
    * 一次性拉取 su_works 全部作品（su_id, su_title）缓存到内存
    */
   function su_fetchWorks() {
@@ -246,6 +263,7 @@
     }
     su_loadDependencies()
       .then(function () {
+        su_injectAiChat(); // 依赖就绪后注入 AI 客服资源
         if (!window.supabase || !window.su_config) {
           throw new Error('依赖加载不完整：window.supabase 或 window.su_config 缺失');
         }

@@ -7,6 +7,7 @@
     <title>作品详情 - 中华珍宝馆</title>
     <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="css/su_art_detail.css">
+    <link rel="stylesheet" href="css/su_ai_chat.css?v=20261207">
 </head>
 <body class="su_detail-page">
     <!-- 页头：与珍宝馆首页视觉风格一致 -->
@@ -122,6 +123,41 @@
                             <p id="su_aiGuideText" class="su_ai-guide__text"></p>
                         </div>
                     </section>
+
+                    <!-- 智能推荐 -->
+                    <section id="su_rec2" class="su_rec2" aria-label="智能推荐">
+                        <div class="su_rec2-head">
+                            <h2 class="su_block-title su_rec2-title">智能推荐</h2>
+                            <button id="su_rec2Button" class="su_rec2-button" type="button" disabled>
+                                <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                                <span>换一批</span>
+                            </button>
+                        </div>
+                        <p class="su_rec2-subtitle">根据本件作品的分类与朝代为你挑选</p>
+                        <div id="su_rec2Grid" class="su_rec2-grid">
+                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                                <span class="su_rec2-thumb su_shimmer"></span>
+                                <span class="su_rec2-line su_shimmer"></span>
+                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                            </a>
+                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                                <span class="su_rec2-thumb su_shimmer"></span>
+                                <span class="su_rec2-line su_shimmer"></span>
+                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                            </a>
+                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                                <span class="su_rec2-thumb su_shimmer"></span>
+                                <span class="su_rec2-line su_shimmer"></span>
+                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                            </a>
+                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                                <span class="su_rec2-thumb su_shimmer"></span>
+                                <span class="su_rec2-line su_shimmer"></span>
+                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                            </a>
+                        </div>
+                        <p id="su_rec2Hint" class="su_rec2-hint" hidden></p>
+                    </section>
                 </div>
             </article>
 
@@ -159,5 +195,7 @@
     <script src="js/libs/supabase.js"></script><script src="js/su_config.js"></script>
     <script src="js/su_art_detail.js"></script>
     <script src="js/su_ai_guide.js"></script>
+    <script src="js/su_recommend.js"></script>
+    <script src="js/su_ai_chat.js" defer></script>
 </body>
 </html>

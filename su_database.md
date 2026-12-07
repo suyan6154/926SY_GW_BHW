@@ -1082,3 +1082,135 @@ Deno.serve(async (req: Request) => {
 - curl（UTF-8 载荷，publishable key 鉴权）POST 千里江山图/北宋/王希孟/山水画 → HTTP 200 `{code:0,data:{su_text}}`，返回 300 字青绿山水赏析，作品信息正确带入提示词
 - 浏览器端到端（art-detail.html?id=1）4 项全过：区块与按钮展示、点击进入加载态（按钮禁用+三点动画）、约 20s 后展示完整导览且按钮变“重新生成”、再点可重新生成；控制台无错误
 - 前端取值来源：详情 DOM（#su_infoTitle/#su_tagDynasty/#su_metaAuthor/#su_tagCategory），未改动 su_art_detail.js
+
+---
+
+## 18. 阶段5增补 Edge Function su-ai-chat（2026-12-07）
+
+> 执行方式：supabase MCP `deploy_edge_function`（在线客服“小珍”，多轮对话代理硅基流动 API，密钥仅存于服务端）
+
+### 18.1 函数信息
+
+- 项目：`https://zeeaklvrdsqhkgxznkzg.supabase.co`
+- 函数名：`su-ai-chat`；入口：`index.ts`；`verify_jwt: true`；版本：1，状态 ACTIVE
+- 函数 ID：`66dc5fff-a9c4-49ad-b342-8c977ff13605`
+- 访问 URL：`https://zeeaklvrdsqhkgxznkzg.supabase.co/functions/v1/su-ai-chat`
+- 部署返回 sha256：`a7bc49599d5f7f53f93992bf44f6eb9cd9126dd36541372a5666f2d056aaffe3`
+- 行为约定：
+  - CORS：`Access-Control-Allow-Origin: '*'`，允许头 `authorization, x-client-info, apikey, content-type`，方法 `POST, OPTIONS`；OPTIONS → 200 ok；非 POST → 405
+  - POST 接收 `{su_messages: [{su_role:'user'|'assistant', su_content:string}]}`；su_messages 非空数组否则 400 `缺少对话内容`；最多取最近 8 条；单条内容截断到 500 字符；user 条数至少 1（否则 400）
+  - 上游：硅基流动 `https://api.siliconflow.cn/v1/chat/completions`，model `deepseek-ai/DeepSeek-V4-Flash`，key `sk-hrii****（脱敏，仅存服务端）`，temperature 0.6，max_tokens 300，system prompt 为“小珍”客服人设（含站内导航 treasure/gallery/news/search/login/profile，回答 120 字以内，不确定事实如实说明）
+  - 成功 200 `{code:0,message:'ok',data:{su_reply}}`；上游失败 502 `AI 服务调用失败（状态码）`；异常 500
+
+### 18.2 源码全文（index.ts，key 已脱敏）
+
+```ts
+// 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash
+// Edge Function：su-ai-chat —— 中华珍宝馆在线 AI 客服“小珍”（多轮对话，服务端代理硅基流动 API，密钥仅存于服务端）
+
+const su_cors_headers = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+function su_json(su_status: number, su_code: number, su_message: string, su_data?: unknown) {
+  const su_payload: Record<string, unknown> = { code: su_code, message: su_message };
+  if (su_data !== undefined) su_payload.data = su_data;
+  return new Response(JSON.stringify(su_payload), {
+    status: su_status,
+    headers: { ...su_cors_headers, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
+const su_api_url = 'https://api.siliconflow.cn/v1/chat/completions';
+const su_api_key = Deno.env.get('SU_SILICONFLOW_KEY') ?? 'sk-hrii****（已脱敏）';
+const su_model = 'deepseek-ai/DeepSeek-V4-Flash';
+
+const su_system_prompt = '你是中华珍宝馆的在线 AI 客服“小珍”。用简洁友好的中文回答参观者关于本馆的问题：馆内藏有中国书画珍品（珍宝列表、作品详情页有 AI 赏画导览）、发布馆内资讯、支持账号注册登录与收藏。网址站内导航：首页 treasure、珍宝列表 gallery、资讯 news、搜索 search、登录 login、个人中心 profile。回答 120 字以内；不确定的信息如实说明，不要编造展览时间等事实。';
+
+Deno.serve(async (req: Request) => {
+  // CORS 预检
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { status: 200, headers: su_cors_headers });
+  }
+  if (req.method !== 'POST') {
+    return su_json(405, 405, '仅支持 POST 请求');
+  }
+
+  try {
+    const su_body = await req.json().catch(() => null);
+    const su_raw = su_body?.su_messages;
+
+    // su_messages 必须是非空数组
+    if (!Array.isArray(su_raw) || su_raw.length === 0) {
+      return su_json(400, 400, '缺少对话内容');
+    }
+
+    // 最多取最近 8 条；每条内容截断到 500 字符
+    const su_recent = su_raw.slice(-8).map((m: Record<string, unknown>) => ({
+      su_role: String(m?.su_role ?? ''),
+      su_content: String(m?.su_content ?? '').slice(0, 500),
+    }));
+
+    // user 条数至少 1
+    if (su_recent.filter((m) => m.su_role === 'user').length < 1) {
+      return su_json(400, 400, '缺少对话内容');
+    }
+
+    const su_upstream_messages = [
+      { role: 'system', content: su_system_prompt },
+      ...su_recent.map((m) => ({ role: m.su_role, content: m.su_content })),
+    ];
+
+    const su_resp = await fetch(su_api_url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + su_api_key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: su_model,
+        messages: su_upstream_messages,
+        temperature: 0.6,
+        max_tokens: 300,
+      }),
+    });
+
+    if (!su_resp.ok) {
+      console.error('siliconflow http', su_resp.status, await su_resp.text());
+      return su_json(502, 502, 'AI 服务调用失败（' + su_resp.status + '）');
+    }
+
+    const su_data = await su_resp.json();
+    const su_reply: string = String(su_data?.choices?.[0]?.message?.content ?? '').trim();
+    if (!su_reply) {
+      console.error('siliconflow empty reply');
+      return su_json(502, 502, 'AI 服务调用失败（500）');
+    }
+
+    console.log('su-ai-chat ok:', su_reply.length, 'chars');
+    return su_json(200, 0, 'ok', { su_reply });
+  } catch (su_err) {
+    console.error('su-ai-chat error:', su_err);
+    return su_json(500, 500, '服务器内部错误');
+  }
+});
+```
+
+### 18.3 curl 测试记录
+
+> 载荷均以 `[IO.File]::WriteAllText` + `UTF8Encoding($false)` 写临时文件后 `--data-binary` 引用（避免中文变问号）；鉴权用 publishable key（`sb_publishable_gvxI****（脱敏）`）同时放 `apikey` 与 `Authorization: Bearer` 头。
+
+1. 多轮第一轮：`{"su_messages":[{"su_role":"user","su_content":"你们馆都有什么？"}]}` →
+   HTTP 200，`{"code":0,"message":"ok","data":{"su_reply":"您好，我是小珍！本馆主要珍藏中国历代书画珍品，您可在“珍宝列表”欣赏，每件作品详情页都配有AI赏画导览。另设“资讯”版块发布馆内动态，并支持注册登录与收藏心仪藏品。欢迎通过首页或搜索功能游览！"}}`
+2. 多轮第二轮：把第一轮 `su_reply` 以 `su_role:'assistant'` 拼入 su_messages，追加 `{"su_role":"user","su_content":"怎么收藏一件作品？"}` →
+   HTTP 200，`{"code":0,"message":"ok","data":{"su_reply":"您好！收藏作品很简单：先点击“登录”注册并登录账号，进入您心仪的作品详情页，点击“收藏”按钮即可。之后可在“个人中心”查看和管理您的收藏列表。祝您赏画愉快！"}}`（回答承接上文语境）
+3. 空数组：`{"su_messages":[]}` → HTTP 400，`{"code":400,"message":"缺少对话内容"}`
+
+### 18.4 测试结论
+
+- 多轮对话两项均通过：两次请求均 HTTP 200、code 0，`su_reply` 为非空中文；第二轮回答带上下文（正确引导登录→作品详情页收藏→个人中心查看）
+- 参数校验通过：空数组返回 400 `缺少对话内容`
+- CORS/405/上游 502 分支由部署代码保证（本次未触发错误 key 测试，按要求跳过）
+- 测试后临时载荷文件已删除，未改动其他项目文件

@@ -705,3 +705,168 @@ button {
     text-align: justify;
     white-space: pre-line;
 }
+
+/* ========== 智能推荐 ========== */
+.su_rec2 {
+    border-top: 1px solid #ececec;
+    padding-top: 16px;
+}
+
+.su_rec2-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.su_rec2-title {
+    margin-bottom: 0;
+}
+
+.su_rec2-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 16px;
+    border: 1px solid #b69a70;
+    border-radius: 999px;
+    background: #fff;
+    color: #70452f;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.su_rec2-button:hover:not(:disabled),
+.su_rec2-button:focus-visible:not(:disabled) {
+    background: #f7f3ea;
+    color: #693f27;
+    transform: translateY(-1px);
+}
+
+.su_rec2-button:focus-visible {
+    outline: 2px solid #b69a70;
+    outline-offset: 3px;
+}
+
+.su_rec2-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.su_rec2-subtitle {
+    margin-bottom: 12px;
+    color: #8b929e;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.su_rec2-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.su_rec2-card {
+    display: block;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fff;
+    text-decoration: none;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.su_rec2-card:hover,
+.su_rec2-card:focus-visible {
+    border-color: #b69a70;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(112, 69, 47, 0.14);
+}
+
+.su_rec2-card:focus-visible {
+    outline: 2px solid #b69a70;
+    outline-offset: 2px;
+}
+
+/* 封面固定高度 150px，overflow hidden，不使用 aspect-ratio */
+.su_rec2-thumb {
+    display: block;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f7f6f4;
+}
+
+.su_rec2-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.su_rec2-name {
+    display: block;
+    margin-top: 8px;
+    overflow: hidden;
+    color: #242424;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.su_rec2-meta {
+    display: block;
+    margin-top: 4px;
+    overflow: hidden;
+    color: #8b929e;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 智能推荐骨架卡 */
+.su_rec2-card--skeleton {
+    pointer-events: none;
+}
+
+.su_rec2-line {
+    display: block;
+    height: 14px;
+    margin-top: 8px;
+    border-radius: 6px;
+}
+
+.su_rec2-line--short {
+    width: 62%;
+}
+
+.su_rec2-hint {
+    padding: 16px;
+    border: 1px dashed #ddd;
+    border-radius: 10px;
+    color: #8b929e;
+    font-size: 13px;
+    text-align: center;
+}
+
+.su_rec2-hint[hidden] {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .su_rec2-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .su_rec2-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
