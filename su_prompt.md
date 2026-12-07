@@ -155,3 +155,7 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 ## 2026-12-07 | 模型：GLM-5.3-Flash
 
 在 frontend/ 目录把首页“今日推荐”横向滚动区改造成真正的轮播图：1) 改造 js/su_home_recommend.js——数据查询保持不变（su_works，su_is_recommended=true，select su_id, su_title, su_dynasty, su_author, su_image, su_collection，join su_categories(su_name)，按 su_id 升序），渲染改为轮播图：每张 slide 左侧大封面（4:3、img error 兜底）+右侧信息（朝代·分类、大标题、作者、馆藏、查看详情按钮），整卡链接 art-detail.html?id=x；自动播放约 4 秒循环、左右箭头、底部指示点（高亮可点击）、悬停暂停移出恢复；切换动画用 track translateX + transition 0.5s ease，克隆首尾实现无缝循环；推荐>6 条全部参与；骨架屏/失败/空态逻辑保留（空态改提示卡）。2) 重写 css/su_home.css 推荐区为轮播图样式（视口、slide 布局、圆形白底箭头、指示点、过渡动画），类名全部 su_ 前缀。3) 微调 index.html 推荐区 DOM（slide track/指示点容器），标题可改“珍品推荐”。4) su_home.css/index.html 推荐区配色统一为 treasure.html 浅色风格：背景 #f1f1f1、白底卡片 border 1px #e5e5e5 radius 10px、品牌金棕 #b69a70/深棕 #70452f、正文 #242424、次级 #6b6b6b。规范：文件头注释时间 2026-12-07、大模型 GLM-5.3-Flash；use strict；禁止 CDN；数据与错误 console.log/console.error；node --check 校验 JS；不修改 su_main.css、su_nav.js、su_bg.js、treasure.html。
+
+## 2026-12-07 19:30:00 | 模型：GLM-5.3-Flash
+
+进入阶段 4 后台管理：升级 su_fn_login 返回确定性可校验 token（su_id+username+盐 sha256）；新增统一管理接口 RPC su_fn_admin_save（p_user_id+p_token+p_entity+p_action+p_data，SECURITY DEFINER 内校验 token，未登录返回 code 401，分类删除前检查引用）；新增统计接口 su_fn_stats（作品/资讯/用户/收藏总数、分类作品数、朝代分布、资讯近7天）。前端新建 admin.html：加载校验登录态，未登录跳登录页；仪表盘 ECharts（本地 echarts.min.js，图表数据全部来自 su_fn_stats）；珍宝/分类/资讯三实体增删改查+搜索+分页（列表走 REST 查询，写操作走管理 RPC，401 统一拦截清登录态回登录页）。ECharts 下载到本地 js/libs，禁止 CDN。
