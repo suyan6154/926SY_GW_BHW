@@ -122,9 +122,16 @@
 
 重新规划并重做阶段三：treasure.html 允许修改但视觉效果必须保持还原度不变——作品内容改为 Supabase 数据驱动（su_works）、条目可点击跳转 art-detail.html?id=x、接入搜索入口 search.html；珍宝馆为网站主线，校园新闻模块保留为次要栏目。收藏功能在 art-detail 详情页已有，treasure 页保持视觉不变。
 
+## 2026-12-07 17:00:00 | 模型：GLM-5.3-Flash
+
+重新规划阶段三页面：treasure.html 只是视觉还原、无任何功能（不能点击、不能收藏）。要求在 treasure.html 基础上新增相关功能页面并重新完成阶段三，treasure.html 尽量不要改动（仅允许加一个 script 引入桥接脚本）。方案：新增 gallery.html 数据驱动的珍宝列表功能页（分类筛选+分页+卡片进详情），桥接脚本把 treasure.html 的画单/热搜条目按标题匹配 su_works 后链接到 art-detail.html，匹配不到的跳 gallery.html。
+
 ## 2026-12-07 | 模型：GLM-5.3-Flash
 
-在 frontend/ 改造 treasure.html（数据驱动、可点击、有功能，视觉还原度完全不变，不改 CSS、不改 DOM 结构与类名，只改链接目标与注入数据渲染）：
-1. 新建 frontend/js/su_treasure_data.js（IIFE）：fetch su_works（select su_id,su_title,su_dynasty,su_author,su_image,su_view_count,su_is_recommended，console.log 输出）；每日推荐（.daily-track）优先取 su_is_recommended=true，不足 7 张按 su_id 补齐，渲染与原静态完全一致的作品卡 DOM（第 4、6 张加 daily-card-narrow），末尾保留 .daily-more 卡改 href=search.html；热搜榜（.hotlist-track）按 su_view_count 降序取前 15 渲染（第 6、10 名加 vip-badge），末尾保留 .album-more-hot 卡改 href=search.html；换一批（.daily-refresh）对每日推荐随机重排复用同一渲染函数；渐进增强：fetch 失败 console.error 并保留静态兜底内容不动；脚本放在页面原有轮播内联 script 之后加载。
-2. 修改 treasure.html 链接：每日推荐 7 卡→art-detail.html?id=8/16/17/18/15/19/20；热搜榜 15 卡→id=1..15（按千里江山图/溪山行旅图/早春图/簪花仕女图/富春山居图/明沈周山水/集王圣教序/清明上河图/永乐宫三清殿壁画/芥子园画传初集五卷/真草千字文/韩熙载夜宴图/曹全碑/多宝塔碑/兰亭序）；推荐画单 15 张 album-entry→对应代表作品 id；所有"点击查看更多"与区块标题链接→search.html；section-nav：绘画馆→search.html?kw=山水、书法馆→search.html?kw=楷、所有分馆→about.html、推荐画单/新发图/拾英→search.html、展览→news.html、会员→login.html；顶部 utilities 收藏和画单/个人中心→profile.html、消息→news.html（包 a 或加 click 跳转，外观不变）；搜索框回车或图片搜索按钮→search.html?kw=关键词（空不跳转）；</body> 前按顺序引入 js/libs/supabase.js、js/su_config.js、js/su_treasure_data.js。
-3. 头部注释时间更新为 2026-12-07、大模型 GLM-5.3-Flash；node --check 校验新 JS；grep 验证 11.html 引用清零、未改动 style 内容。
+在 frontend/ 目录新建珍宝列表功能页 gallery.html（css/su_gallery.css、js/su_gallery.js）。
+treasure.html 是静态还原门面没有数据功能，gallery.html 承担真正的列表功能（分类筛选、卡片列表、分页），并与 art-detail.html 衔接。
+要求：URL 参数 ?cat=分类名（对应 su_categories.su_name）与 ?sort=new（按 su_created_at 倒序）；分类筛选栏从 su_categories 读 20 个分类（su_id, su_name, su_sort），全部+各分类横向 tab，点击切换重新查询并用 history.replaceState 同步 URL；作品卡片 Grid 每行 4 个，封面图 su_image（加载失败兜底）、标题、朝代·作者、分类名（join su_categories(su_name)）、浏览量；分页每页 8 条，上一页/下一页+页码，总条数显示，切分类回第 1 页，用 .range(offset, offset+7) + count:'exact'；卡片整卡链接 art-detail.html?id=x；骨架屏（首次与翻页）、空分类提示、失败提示；顶部页头说明动态计数（如珍宝列表 · 全部 20 件藏品）；排序默认 su_id 升序。视觉与 treasure.html 一致：浅色 #f1f1f1 背景、白底 10px 圆角卡片、品牌色 #b69a70 / #70452f，页头用 art-detail.html 相同 topbar 结构（logo images/中华珍宝馆.png 链接 treasure.html，右侧首页 index.html 与搜索入口 search.html），页脚 苏妍 · 24001010926 · 2026-12-07。所有类名/变量/函数/id 以 su_ 开头，禁止 CDN 在线引用，图标用本地 fontawesome cdn/fontawesome/css/all.min.css，数据与错误输出到控制台。不修改任何已有文件。
+
+## 2026-12-07 | 模型：GLM-5.3-Flash
+
+为 treasure.html 编写桥接脚本 js/su_treasure_bridge.js，treasure.html 仅允许在 </body> 前追加一行 <script src="js/su_treasure_bridge.js" defer></script>，其余任何内容不许动。桥接脚本逻辑：检测页面未引入 supabase/su_config 时，用动态 createElement('script') 加载 js/libs/supabase.js 与 js/su_config.js（onload 链、Promise.all），完成后 window.supabase.createClient(window.su_config.su_supabaseUrl, window.su_config.su_supabaseKey) 初始化；一次性拉取 su_works 全部 20 条（su_id, su_title）缓存内存；标题匹配函数先规范化静态文本（去 "#数字 " 前缀、去（…）括号内容、去结尾"···"、去空白），再与 su_title 依次做完全相等→双向 includes→去首字比较（容错错别字"策石平远图"vs"窠石平远图"）→前 3 字+长度差≤2 启发式（容错"永乐宫三清殿壁画···"vs"永乐宫三清殿朝元图"）匹配；.daily-card 与 .hotlist-card 内的 a 匹配成功改 href 为 art-detail.html?id=x，失败改 gallery.html；.album-entry 及所有画单相关链接、各分区标题与"更多"链接（每日推荐›/全部推荐/全部推荐画单/album-more/hotlist-more/全部榜单/热搜榜›）改 gallery.html；section-nav 分馆映射：绘画馆→gallery.html?cat=山水画、书法馆→gallery.html?cat=书法、所有分馆→gallery.html、推荐画单→gallery.html、新发图→gallery.html?sort=new、展览→gallery.html、拾英→gallery.html?sort=new、会员→login.html（精简版本指向 treasure.html 保持不动）；每条改写 console.log 输出静态标题→目标链接，匹配不上的也记录；defer+DOMContentLoaded 双保险，幂等（只改写仍指向 11.html 的链接）。

@@ -15,6 +15,12 @@ const su_pages = [
     su_tags: ['设计', '展示']
   },
   {
+    su_title: '珍宝列表',
+    su_file: 'gallery.html',
+    su_desc: '数据驱动的藏品列表页，支持分类筛选、排序与分页，卡片可进入详情。',
+    su_tags: ['Supabase', '列表', '分页']
+  },
+  {
     su_title: '图标导航页',
     su_desc: '同一套底部导航的两种图标实现，可在字体图标版与 SVG 图标版之间切换。',
     su_tags: ['iconfont', 'SVG'],

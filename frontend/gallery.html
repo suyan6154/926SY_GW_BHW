@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>珍宝列表 - 中华珍宝馆</title>
+    <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/su_gallery.css">
+</head>
+<body class="su_gallery-page">
+    <!-- 页头：与 art-detail.html 相同的 topbar 结构 -->
+    <header class="su_topbar" aria-label="顶部导航">
+        <a class="su_brand" href="treasure.html" aria-label="中华珍宝馆首页">
+            <img src="images/中华珍宝馆.png" alt="中华珍宝馆图标">
+            <span class="su_brand-name">中华珍宝馆</span>
+        </a>
+        <nav class="su_topbar-side" aria-label="页面导航">
+            <a class="su_topbar-link" href="index.html">
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>首页</span>
+            </a>
+            <a class="su_topbar-link" href="search.html">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <span>搜索</span>
+            </a>
+        </nav>
+    </header>
+
+    <main class="su_main">
+        <!-- 页头说明：标题 + 动态计数 + 排序切换 -->
+        <section class="su_list-head" aria-label="列表说明">
+            <div>
+                <h1 class="su_list-title">珍宝列表</h1>
+                <p id="su_listSummary" class="su_list-summary">加载中…</p>
+            </div>
+            <div class="su_sort-group" role="group" aria-label="排序方式">
+                <button id="su_sortLatest" class="su_sort-btn" type="button">默认排序</button>
+                <button id="su_sortNew" class="su_sort-btn" type="button">最新上架</button>
+            </div>
+        </section>
+
+        <!-- 分类筛选栏：全部 + su_categories 各分类 -->
+        <nav id="su_catBar" class="su_cat-bar" aria-label="分类筛选"></nav>
+
+        <!-- 作品卡片网格：内容与骨架屏由 JS 渲染 -->
+        <section id="su_grid" class="su_grid" aria-label="作品列表"></section>
+
+        <!-- 空分类提示 -->
+        <section id="su_empty" class="su_state" hidden>
+            <div class="su_empty-card">
+                <i class="fa-regular fa-images" aria-hidden="true"></i>
+                <p id="su_emptyText" class="su_empty-text"></p>
+                <a class="su_back-link" href="gallery.html">浏览全部藏品</a>
+            </div>
+        </section>
+
+        <!-- 加载失败提示 -->
+        <section id="su_error" class="su_state" hidden>
+            <div class="su_error-card">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <h2 class="su_error-title">加载失败</h2>
+                <p id="su_errorText" class="su_error-text"></p>
+                <a class="su_back-link" href="gallery.html">重新加载</a>
+            </div>
+        </section>
+
+        <!-- 分页条：上一页 / 页码 / 下一页 + 总条数 -->
+        <nav id="su_pager" class="su_pager" aria-label="分页" hidden>
+            <button id="su_pagerPrev" class="su_pager-btn" type="button">
+                <i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>上一页</span>
+            </button>
+            <div id="su_pagerNums" class="su_pager-nums"></div>
+            <button id="su_pagerNext" class="su_pager-btn" type="button">
+                <span>下一页</span><i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
+        </nav>
+        <p id="su_pagerInfo" class="su_pager-info" hidden></p>
+    </main>
+
+    <footer class="su_footer">
+        <p>苏妍 · 24001010926 · 2026-12-07</p>
+    </footer>
+
+    <script src="js/libs/supabase.js"></script><script src="js/su_config.js"></script>
+    <script src="js/su_gallery.js"></script>
+</body>
+</html>
