@@ -984,3 +984,101 @@ select (select count(*) from public.su_works)      as works_n,  -- 40
        (select count(*) from public.su_users      where su_username like 'su_probe_%'
                                                        or su_username like 'su_test_%') as leftovers; -- 0
 ```
+
+## 17. 阶段5 Edge Function su-ai-guide（2026-12-07）
+
+> 执行方式：supabase MCP `deploy_edge_function`。作用：赏画导览服务端代理，硅基流动 API key 仅存于函数代码内（服务端），任何前端文件均无密钥。
+> 部署状态：ACTIVE，version 1，verify_jwt=true（前端经 supabase-js `functions.invoke` 自动携带 publishable key 头）。
+> 说明：课程项目内将 key 写入函数体常量（管理端源码）；生产环境应改用 `supabase secrets set SU_SILICONFLOW_API_KEY` 并以 `Deno.env.get` 读取。
+
+### 17.1 函数信息
+
+- 名称/Slug：`su-ai-guide`；入口 `index.ts`；URL：`https://zeeaklvrdsqhkgxznkzg.supabase.co/functions/v1/su-ai-guide`
+- 模型：`deepseek-ai/DeepSeek-V4-Flash`（硅基流动），temperature 0.7，max_tokens 600
+- 行为：CORS 预检放行（OPTIONS→ok）；POST 接收 `{su_title, su_dynasty, su_author, su_category}`；系统提示词为“中华珍宝馆资深书画讲解员，200-300 字，不编造展览/考据信息”；统一返回 `{code,message,data}`（缺标题 400、上游失败 502、异常 500；成功 `data:{su_text}`）
+
+### 17.2 源码（index.ts 全文）
+
+```typescript
+// 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash
+// su-ai-guide：AI 赏画导览服务端代理——密钥仅存于本函数，绝不出现在前端
+
+const SU_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const SU_API_KEY = 'sk-****（源码中为完整 key，此处脱敏记录）';
+const SU_API_URL = 'https://api.siliconflow.cn/v1/chat/completions';
+const SU_MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
+
+const SU_SYSTEM_PROMPT =
+  '你是中华珍宝馆的资深书画讲解员。为观众撰写赏画导览：语言典雅、准确、易懂，' +
+  '可涉及题材、构图、笔墨、设色与收藏流传，但不得编造不存在的展览、馆藏或考据结论。' +
+  '篇幅 200 到 300 字，直接输出导览正文，不要标题，不要分点。';
+
+function su_json(su_code: number, su_message: string, su_data: unknown = null, su_status = 200) {
+  return new Response(JSON.stringify({ code: su_code, message: su_message, data: su_data }), {
+    status: su_status,
+    headers: { ...SU_CORS, 'Content-Type': 'application/json' },
+  });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: SU_CORS });
+  if (req.method !== 'POST') return su_json(405, '仅支持 POST', null, 405);
+
+  try {
+    const su_body = await req.json().catch(() => ({}));
+    const su_title = String(su_body?.su_title ?? '').trim();
+    const su_dynasty = String(su_body?.su_dynasty ?? '').trim();
+    const su_author = String(su_body?.su_author ?? '').trim() || '佚名';
+    const su_category = String(su_body?.su_category ?? '').trim();
+
+    if (!su_title) return su_json(400, '缺少作品标题 su_title', null, 400);
+
+    const su_user_prompt =
+      `请为画作《${su_title}》撰写赏画导览。` +
+      `朝代：${su_dynasty || '不详'}；作者：${su_author}；分类：${su_category || '中国书画'}。`;
+
+    const su_resp = await fetch(SU_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${SU_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: SU_MODEL,
+        messages: [
+          { role: 'system', content: SU_SYSTEM_PROMPT },
+          { role: 'user', content: su_user_prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 600,
+      }),
+    });
+
+    if (!su_resp.ok) {
+      console.error('siliconflow http', su_resp.status, await su_resp.text());
+      return su_json(502, 'AI 服务调用失败（' + su_resp.status + '）');
+    }
+
+    const su_data = await su_resp.json();
+    const su_text: string = String(su_data?.choices?.[0]?.message?.content ?? '').trim();
+    if (!su_text) return su_json(502, 'AI 服务未返回内容');
+
+    console.log('su-ai-guide ok:', su_title, su_text.length, 'chars');
+    return su_json(0, 'ok', { su_text });
+  } catch (su_err) {
+    console.error('su-ai-guide error:', su_err);
+    return su_json(500, '服务器内部错误：' + String(su_err));
+  }
+});
+```
+
+### 17.3 测试结论
+
+- curl（UTF-8 载荷，publishable key 鉴权）POST 千里江山图/北宋/王希孟/山水画 → HTTP 200 `{code:0,data:{su_text}}`，返回 300 字青绿山水赏析，作品信息正确带入提示词
+- 浏览器端到端（art-detail.html?id=1）4 项全过：区块与按钮展示、点击进入加载态（按钮禁用+三点动画）、约 20s 后展示完整导览且按钮变“重新生成”、再点可重新生成；控制台无错误
+- 前端取值来源：详情 DOM（#su_infoTitle/#su_tagDynasty/#su_metaAuthor/#su_tagCategory），未改动 su_art_detail.js

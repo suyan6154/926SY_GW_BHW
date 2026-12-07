@@ -159,3 +159,7 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 ## 2026-12-07 19:30:00 | 模型：GLM-5.3-Flash
 
 进入阶段 4 后台管理：升级 su_fn_login 返回确定性可校验 token（su_id+username+盐 sha256）；新增统一管理接口 RPC su_fn_admin_save（p_user_id+p_token+p_entity+p_action+p_data，SECURITY DEFINER 内校验 token，未登录返回 code 401，分类删除前检查引用）；新增统计接口 su_fn_stats（作品/资讯/用户/收藏总数、分类作品数、朝代分布、资讯近7天）。前端新建 admin.html：加载校验登录态，未登录跳登录页；仪表盘 ECharts（本地 echarts.min.js，图表数据全部来自 su_fn_stats）；珍宝/分类/资讯三实体增删改查+搜索+分页（列表走 REST 查询，写操作走管理 RPC，401 统一拦截清登录态回登录页）。ECharts 下载到本地 js/libs，禁止 CDN。
+
+## 2026-12-07 19:45:00 | 模型：GLM-5.3-Flash
+
+进入阶段 5 AI 能力：部署 Supabase Edge Function su-ai-guide 作为硅基流动 DeepSeek（deepseek-ai/DeepSeek-V4-Flash）服务端代理，API key 仅存服务端函数内不出现在任何前端文件；POST 接收作品标题/朝代/作者/分类，生成 200-300 字赏画导览，统一返回 {code,message,data}，处理 CORS 与 OPTIONS；art-detail.html 新增 AI 赏画导览区块（按钮触发、加载态、行内错误提示、结果展示），新增 su_ai_guide.js；浏览器端到端验证生成内容展示。

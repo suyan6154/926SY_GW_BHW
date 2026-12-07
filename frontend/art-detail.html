@@ -106,6 +106,22 @@
                         <h2 class="su_block-title">创作背景</h2>
                         <p id="su_textBackground" class="su_block-text"></p>
                     </section>
+                    <!-- AI 赏画导览 -->
+                    <section id="su_aiGuide" class="su_ai-guide" aria-label="AI 赏画导览">
+                        <h2 class="su_block-title">AI 赏画导览</h2>
+                        <p class="su_ai-guide__note">由馆内 AI 讲解员基于作品信息生成，仅供参考</p>
+                        <button id="su_aiGuideButton" class="su_ai-guide__button" type="button">
+                            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                            <span id="su_aiGuideButtonText">生成 AI 导览</span>
+                        </button>
+                        <div id="su_aiGuideResult" class="su_ai-guide__result" hidden>
+                            <p id="su_aiGuideStatus" class="su_ai-guide__status" hidden>
+                                <span id="su_aiGuideStatusText"></span>
+                                <span class="su_ai-guide__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            </p>
+                            <p id="su_aiGuideText" class="su_ai-guide__text"></p>
+                        </div>
+                    </section>
                 </div>
             </article>
 
@@ -142,5 +158,6 @@
 
     <script src="js/libs/supabase.js"></script><script src="js/su_config.js"></script>
     <script src="js/su_art_detail.js"></script>
+    <script src="js/su_ai_guide.js"></script>
 </body>
 </html>
