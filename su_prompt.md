@@ -147,3 +147,11 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 ## 2026-12-07 19:00:00 | 模型：GLM-5.3-Flash
 
 在 frontend/ 目录把“校园新闻”模块改造为“馆内资讯”主题（最小改动，只改文案不动逻辑/样式）：news.html 页面标题/页头“校园新闻”→“馆内资讯”，<title>、eyebrow（苏妍 · 中华珍宝馆）、条数描述、分类区 aria-label、置顶要闻/全部新闻→置顶资讯/全部资讯同步调整；js/su_news.js 空态与提示文案改“资讯”；news-detail.html / js/su_news_detail.js “返回新闻列表”→“返回资讯列表”、“新闻详情”→“资讯详情”、“相关新闻”→“相关资讯”；search.html 结果分组标题“新闻资讯”→“馆内资讯”，js/su_search.js 相关文案同步。数据库：先 curl 只读拉取 su_news 全部 20 条（su_id/su_category/su_is_top/su_cover_image），按 su_id 逐条编写 20 条 UPDATE（仅改 su_category/su_title/su_summary/su_author/su_cover_image，su_is_top、su_view_count、su_published_at 保持原值），分类改为 展览/馆藏/活动/学术/公告/数字化（每类至少 2 条），标题 12-24 字、摘要 60-100 字、作者为馆内部门署名，封面图复用 frontend/images/ 真实书画图片（list*/search*/day*/中华珍宝馆.png）且与内容相符；SQL 追加 su_database.md“## 14. 馆内资讯主题化数据更新（2026-12-07）”并另存 C:\Users\dino\AppData\Local\Temp\su_news_update.sql 供主会话经 supabase MCP execute_sql 执行；node --check 校验 JS；不修改 treasure.html、index.html、su_nav.js。
+
+## 2026-12-07 18:00:00 | 模型：GLM-5.3-Flash
+
+1) 把首页'今日推荐'横向滚动区改成真正的轮播图（自动播放+指示点+左右箭头+悬停暂停，数据仍是 su_is_recommended 推荐作品）。2) 全站风格统一成 treasure.html 的浅色视觉（#f1f1f1 背景、白底 10px 圆角卡片、品牌色 #b69a70/#70452f），只改风格、功能全部不变；treasure.html、SYGNavigation.html、TYPENavigation.html 三个文件不改动（art-detail/gallery 本就是该风格也不动）。涉及 su_main.css、各页面 css、su_bg.js 粒子配色与 about 内联样式。
+
+## 2026-12-07 | 模型：GLM-5.3-Flash
+
+在 frontend/ 目录把首页“今日推荐”横向滚动区改造成真正的轮播图：1) 改造 js/su_home_recommend.js——数据查询保持不变（su_works，su_is_recommended=true，select su_id, su_title, su_dynasty, su_author, su_image, su_collection，join su_categories(su_name)，按 su_id 升序），渲染改为轮播图：每张 slide 左侧大封面（4:3、img error 兜底）+右侧信息（朝代·分类、大标题、作者、馆藏、查看详情按钮），整卡链接 art-detail.html?id=x；自动播放约 4 秒循环、左右箭头、底部指示点（高亮可点击）、悬停暂停移出恢复；切换动画用 track translateX + transition 0.5s ease，克隆首尾实现无缝循环；推荐>6 条全部参与；骨架屏/失败/空态逻辑保留（空态改提示卡）。2) 重写 css/su_home.css 推荐区为轮播图样式（视口、slide 布局、圆形白底箭头、指示点、过渡动画），类名全部 su_ 前缀。3) 微调 index.html 推荐区 DOM（slide track/指示点容器），标题可改“珍品推荐”。4) su_home.css/index.html 推荐区配色统一为 treasure.html 浅色风格：背景 #f1f1f1、白底卡片 border 1px #e5e5e5 radius 10px、品牌金棕 #b69a70/深棕 #70452f、正文 #242424、次级 #6b6b6b。规范：文件头注释时间 2026-12-07、大模型 GLM-5.3-Flash；use strict；禁止 CDN；数据与错误 console.log/console.error；node --check 校验 JS；不修改 su_main.css、su_nav.js、su_bg.js、treasure.html。

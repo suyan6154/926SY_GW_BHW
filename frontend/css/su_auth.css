@@ -2,16 +2,16 @@
 
 /* ============ 变量（与 su_main.css 同一套设计语言） ============ */
 :root {
-  --su_bg: #070b18;
-  --su_ink: #e9eefc;
-  --su_ink-dim: #9aa8c7;
-  --su_line: rgba(148, 173, 255, 0.16);
-  --su_accent: #5ad1ff;
-  --su_accent-two: #a779ff;
-  --su_card-bg: rgba(18, 27, 50, 0.62);
-  --su_radius: 18px;
-  --su_error: #ff6b81;
-  --su_success: #4ade80;
+  --su_bg: #f1f1f1;
+  --su_ink: #242424;
+  --su_ink-dim: #6b6b6b;
+  --su_line: #e5e5e5;
+  --su_accent: #b69a70;
+  --su_accent-two: #70452f;
+  --su_card-bg: #fff;
+  --su_radius: 10px;
+  --su_error: #c04a4a;
+  --su_success: #2f8f5b;
 }
 
 /* ============ 基础 ============ */
@@ -30,13 +30,9 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background:
-    radial-gradient(900px 600px at 12% -10%, rgba(90, 209, 255, 0.16), transparent 60%),
-    radial-gradient(820px 620px at 88% 8%, rgba(167, 121, 255, 0.16), transparent 62%),
-    radial-gradient(700px 700px at 50% 110%, rgba(48, 96, 200, 0.18), transparent 65%),
-    var(--su_bg);
+  background: var(--su_bg);
   color: var(--su_ink);
-  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -55,8 +51,8 @@ body {
   padding: 6px 14px;
   border: 1px solid var(--su_line);
   border-radius: 999px;
-  background: rgba(90, 209, 255, 0.08);
-  color: var(--su_accent);
+  background: rgba(182, 154, 112, 0.1);
+  color: var(--su_accent-two);
   font-size: 13px;
   letter-spacing: 0.12em;
 }
@@ -67,7 +63,6 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--su_accent);
-  box-shadow: 0 0 10px var(--su_accent);
 }
 
 .su_auth-title {
@@ -76,10 +71,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
-  background: linear-gradient(100deg, #ffffff 8%, var(--su_accent) 46%, var(--su_accent-two) 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--su_ink);
 }
 
 .su_auth-subtitle {
@@ -105,8 +97,7 @@ body {
   border: 1px solid var(--su_line);
   border-radius: var(--su_radius);
   background: var(--su_card-bg);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 24px 60px -30px rgba(90, 209, 255, 0.4);
+  box-shadow: 0 14px 34px -20px rgba(112, 69, 47, 0.28);
 }
 
 .su_auth-card-title {
@@ -154,7 +145,7 @@ body {
   padding: 11px 14px 11px 38px;
   border: 1px solid var(--su_line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--su_card-bg);
   color: var(--su_ink);
   font-family: inherit;
   font-size: 15px;
@@ -163,18 +154,18 @@ body {
 }
 
 .su_input::placeholder {
-  color: rgba(154, 168, 199, 0.55);
+  color: #a0a0a0;
 }
 
 .su_input:focus {
-  border-color: rgba(90, 209, 255, 0.55);
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 0 0 3px rgba(90, 209, 255, 0.14);
+  border-color: var(--su_accent);
+  background: var(--su_card-bg);
+  box-shadow: 0 0 0 3px rgba(182, 154, 112, 0.18);
 }
 
 .su_input--invalid {
-  border-color: rgba(255, 107, 129, 0.65);
-  box-shadow: 0 0 0 3px rgba(255, 107, 129, 0.12);
+  border-color: rgba(192, 74, 74, 0.65);
+  box-shadow: 0 0 0 3px rgba(192, 74, 74, 0.12);
 }
 
 .su_field-error {
@@ -207,8 +198,8 @@ body {
 }
 
 .su_captcha-canvas:hover {
-  border-color: rgba(90, 209, 255, 0.55);
-  box-shadow: 0 0 0 3px rgba(90, 209, 255, 0.1);
+  border-color: var(--su_accent);
+  box-shadow: 0 0 0 3px rgba(182, 154, 112, 0.12);
 }
 
 .su_captcha-hint {
@@ -224,8 +215,8 @@ body {
   padding: 12px 16px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(120deg, var(--su_accent), var(--su_accent-two));
-  color: #06101f;
+  background: var(--su_accent-two);
+  color: #fff;
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -236,7 +227,7 @@ body {
 
 .su_submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px -12px rgba(90, 209, 255, 0.6);
+  box-shadow: 0 14px 30px -12px rgba(112, 69, 47, 0.4);
 }
 
 .su_submit-btn:disabled {
@@ -255,15 +246,15 @@ body {
 
 .su_form-message--error {
   display: block;
-  border: 1px solid rgba(255, 107, 129, 0.4);
-  background: rgba(255, 107, 129, 0.1);
+  border: 1px solid rgba(192, 74, 74, 0.4);
+  background: rgba(192, 74, 74, 0.08);
   color: var(--su_error);
 }
 
 .su_form-message--success {
   display: block;
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(47, 143, 91, 0.4);
+  background: rgba(47, 143, 91, 0.08);
   color: var(--su_success);
 }
 
@@ -276,13 +267,13 @@ body {
 }
 
 .su_auth-switch a {
-  color: var(--su_accent);
+  color: var(--su_accent-two);
   text-decoration: none;
   transition: color 0.24s ease;
 }
 
 .su_auth-switch a:hover {
-  color: var(--su_accent-two);
+  color: var(--su_accent);
   text-decoration: underline;
 }
 

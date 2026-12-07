@@ -12,7 +12,7 @@
   }
 
   const su_ctx = su_canvas.getContext('2d');
-  const su_colors = ['#5ad1ff', '#a779ff', '#8ef0d2'];
+  const su_colors = ['#b69a70', '#d9c7a8', '#70452f'];
   const su_linkDistance = 132;
   const su_pointerDistance = 118;
   const su_reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,8 +70,8 @@
         if (su_distance >= su_linkDistance) {
           continue;
         }
-        const su_alpha = (1 - su_distance / su_linkDistance) * 0.4;
-        su_ctx.strokeStyle = 'rgba(112, 196, 255, ' + su_alpha.toFixed(3) + ')';
+        const su_alpha = (1 - su_distance / su_linkDistance) * 0.22;
+        su_ctx.strokeStyle = 'rgba(112, 69, 47, ' + su_alpha.toFixed(3) + ')';
         su_ctx.lineWidth = 1;
         su_ctx.beginPath();
         su_ctx.moveTo(su_a.su_x, su_a.su_y);

@@ -1,15 +1,15 @@
-/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash */
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash */
 
 /* ============ 变量 ============ */
 :root {
-  --su_bg: #070b18;
-  --su_ink: #e9eefc;
-  --su_ink-dim: #97a5c4;
-  --su_line: rgba(148, 173, 255, 0.16);
-  --su_accent: #5ad1ff;
-  --su_accent-two: #a779ff;
-  --su_panel: rgba(18, 27, 50, 0.55);
-  --su_radius: 14px;
+  --su_bg: #f1f1f1;
+  --su_ink: #242424;
+  --su_ink-dim: #6b6b6b;
+  --su_line: #e5e5e5;
+  --su_accent: #b69a70;
+  --su_accent-two: #70452f;
+  --su_panel: #fff;
+  --su_radius: 10px;
   --su_max-width: 1080px;
 }
 
@@ -29,12 +29,9 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background:
-    radial-gradient(900px 520px at 6% -10%, rgba(90, 209, 255, 0.14), transparent 62%),
-    radial-gradient(760px 520px at 94% 0%, rgba(167, 121, 255, 0.14), transparent 64%),
-    var(--su_bg);
+  background: var(--su_bg);
   color: var(--su_ink);
-  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -59,13 +56,13 @@ body {
 }
 
 .su_back:hover {
-  color: var(--su_accent);
+  color: var(--su_accent-two);
   transform: translateX(-3px);
 }
 
 .su_news-header__eyebrow {
   margin: 0 0 8px;
-  color: var(--su_accent);
+  color: var(--su_accent-two);
   font-size: 12px;
   letter-spacing: 0.16em;
 }
@@ -75,10 +72,7 @@ body {
   font-size: clamp(26px, 4vw, 40px);
   font-weight: 700;
   letter-spacing: 0.05em;
-  background: linear-gradient(100deg, #ffffff 6%, var(--su_accent) 52%, var(--su_accent-two) 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--su_ink);
 }
 
 .su_news-header__desc {
@@ -124,7 +118,7 @@ body {
   padding: 6px 14px;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #f7f7f7;
   color: var(--su_ink-dim);
   font-family: inherit;
   font-size: 13px;
@@ -134,12 +128,12 @@ body {
 
 .su_filter:hover {
   color: var(--su_ink);
-  background: rgba(255, 255, 255, 0.1);
+  background: #ececec;
 }
 
 .su_filter--active {
-  background: linear-gradient(120deg, rgba(90, 209, 255, 0.92), rgba(167, 121, 255, 0.92));
-  color: #06101f;
+  background: var(--su_accent-two);
+  color: #fff;
   font-weight: 600;
 }
 
@@ -150,12 +144,13 @@ body {
   padding: 6px 14px;
   border: 1px solid var(--su_line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #f7f7f7;
   transition: border-color 0.2s ease;
 }
 
 .su_search:focus-within {
-  border-color: rgba(90, 209, 255, 0.55);
+  border-color: var(--su_accent);
+  background: var(--su_panel);
 }
 
 .su_search__icon {
@@ -174,7 +169,7 @@ body {
 }
 
 .su_search__input::placeholder {
-  color: rgba(151, 165, 196, 0.72);
+  color: #a0a0a0;
 }
 
 /* ============ 分区标题 ============ */
@@ -208,7 +203,7 @@ body {
   width: 3px;
   height: 16px;
   border-radius: 2px;
-  background: linear-gradient(180deg, var(--su_accent), var(--su_accent-two));
+  background: var(--su_accent-two);
   transform: translateY(-50%);
 }
 
@@ -232,18 +227,19 @@ body {
   border-radius: var(--su_radius);
   background: var(--su_panel);
   overflow: hidden;
-  transition: border-color 0.24s ease, transform 0.24s ease;
+  transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
 }
 
 .su_top-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(90, 209, 255, 0.45);
+  border-color: var(--su_accent);
+  box-shadow: 0 14px 30px -14px rgba(112, 69, 47, 0.35);
 }
 
 .su_top-card__cover {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, rgba(90, 209, 255, 0.18), rgba(167, 121, 255, 0.18));
+  background: #ececec;
 }
 
 .su_top-card__cover img {
@@ -259,8 +255,8 @@ body {
   left: 10px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: linear-gradient(120deg, rgba(167, 121, 255, 0.95), rgba(90, 209, 255, 0.95));
-  color: #06101f;
+  background: var(--su_accent-two);
+  color: #fff;
   font-size: 12px;
   font-weight: 600;
 }
@@ -306,7 +302,7 @@ body {
   flex-wrap: wrap;
   gap: 4px 12px;
   margin-top: auto;
-  color: rgba(151, 165, 196, 0.85);
+  color: #a0a0a0;
   font-size: 12px;
 }
 
@@ -327,7 +323,7 @@ body {
 }
 
 .su_row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(182, 154, 112, 0.06);
 }
 
 .su_row__cover {
@@ -336,7 +332,7 @@ body {
   aspect-ratio: 16 / 9;
   border-radius: 10px;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(90, 209, 255, 0.18), rgba(167, 121, 255, 0.18));
+  background: #ececec;
 }
 
 .su_row__cover img {
@@ -372,10 +368,10 @@ body {
 
 .su_chip {
   padding: 2px 9px;
-  border: 1px solid rgba(90, 209, 255, 0.32);
+  border: 1px solid rgba(182, 154, 112, 0.45);
   border-radius: 999px;
-  background: rgba(90, 209, 255, 0.1);
-  color: var(--su_accent);
+  background: rgba(182, 154, 112, 0.1);
+  color: var(--su_accent-two);
   font-size: 12px;
 }
 
@@ -388,7 +384,7 @@ body {
 }
 
 .su_row:hover .su_row__title {
-  color: var(--su_accent);
+  color: var(--su_accent-two);
 }
 
 .su_row__summary {
@@ -408,7 +404,7 @@ body {
   gap: 4px 14px;
   margin-top: auto;
   padding-top: 4px;
-  color: rgba(151, 165, 196, 0.85);
+  color: #a0a0a0;
   font-size: 12px;
 }
 
@@ -444,7 +440,7 @@ body {
 .su_skeleton {
   height: 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #ececec;
   animation: su_pulse 1.4s ease-in-out infinite;
 }
 
@@ -475,7 +471,7 @@ body {
 .su_state-tip {
   margin: 20px 0 0;
   padding: 16px 18px;
-  border: 1px dashed var(--su_line);
+  border: 1px dashed #d5d5d5;
   border-radius: 12px;
   color: var(--su_ink-dim);
   font-size: 14px;
@@ -483,8 +479,8 @@ body {
 }
 
 .su_state-tip--error {
-  border-color: rgba(255, 120, 120, 0.45);
-  color: #ff9b9b;
+  border-color: rgba(198, 74, 74, 0.45);
+  color: #c04a4a;
 }
 
 /* ============ 页脚 ============ */

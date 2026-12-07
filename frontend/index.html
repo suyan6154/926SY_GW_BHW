@@ -26,22 +26,23 @@
   </header>
 
   <main class="su_main">
-    <!-- 今日推荐 -->
-    <section id="su_recommendSection" class="su_recommend" aria-label="今日推荐">
+    <!-- 珍品推荐（轮播图） -->
+    <section id="su_recommendSection" class="su_recommend" aria-label="珍品推荐轮播">
       <div class="su_section-head">
-        <h2 class="su_section-title">今日推荐</h2>
-        <p class="su_section-desc">馆方精选书画珍品 <span id="su_recCount">0</span> 件</p>
+        <h2 class="su_section-title">珍品推荐</h2>
+        <p class="su_section-desc">馆方精选书画珍品 <span id="su_recCount">0</span> 件 · 轮播展示</p>
       </div>
-      <div class="su_rec-wrap">
+      <div id="su_recViewport" class="su_rec-viewport">
         <div id="su_recTrack" class="su_rec-track"></div>
-        <button id="su_recPrev" class="su_rec-arrow su_rec-arrow--left" type="button" aria-label="向左滚动今日推荐">
+        <button id="su_recPrev" class="su_rec-arrow su_rec-arrow--left" type="button" aria-label="上一件推荐珍品">
           <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
         </button>
-        <button id="su_recNext" class="su_rec-arrow su_rec-arrow--right" type="button" aria-label="向右滚动今日推荐">
+        <button id="su_recNext" class="su_rec-arrow su_rec-arrow--right" type="button" aria-label="下一件推荐珍品">
           <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </button>
       </div>
-      <p id="su_recEmpty" class="su_rec-note" hidden>今日暂无推荐作品，欢迎通过下方导览继续浏览。</p>
+      <div id="su_recDots" class="su_rec-dots" hidden></div>
+      <div id="su_recEmpty" class="su_rec-empty-card" hidden>今日暂无推荐珍品，欢迎通过下方导览继续浏览。</div>
       <p id="su_recError" class="su_rec-note" hidden>推荐作品加载失败，请刷新页面稍后重试。</p>
     </section>
 
