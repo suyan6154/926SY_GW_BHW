@@ -91,6 +91,15 @@
     return su_chip;
   }
 
+  /** 包装为详情页跳转链接 */
+  function su_wrapLink(su_node, su_item) {
+    const su_link = document.createElement('a');
+    su_link.className = 'su_row-link';
+    su_link.href = 'news-detail.html?id=' + encodeURIComponent(su_item.su_id);
+    su_link.appendChild(su_node);
+    return su_link;
+  }
+
   /** 置顶要闻卡片 */
   function su_createTopCard(su_item) {
     const su_card = document.createElement('article');
@@ -229,7 +238,7 @@
 
     su_dom.su_topSection.hidden = su_topNews.length === 0;
     su_topNews.forEach(function (su_item) {
-      su_dom.su_topGrid.appendChild(su_createTopCard(su_item));
+      su_dom.su_topGrid.appendChild(su_wrapLink(su_createTopCard(su_item), su_item));
     });
 
     if (su_normalNews.length === 0) {
@@ -242,7 +251,7 @@
 
     const su_fragment = document.createDocumentFragment();
     su_normalNews.forEach(function (su_item) {
-      su_fragment.appendChild(su_createRow(su_item));
+      su_fragment.appendChild(su_wrapLink(su_createRow(su_item), su_item));
     });
     su_dom.su_list.appendChild(su_fragment);
   }

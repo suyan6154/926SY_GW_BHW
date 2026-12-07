@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作品详情 - 中华珍宝馆</title>
+    <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/su_art_detail.css">
+</head>
+<body class="su_detail-page">
+    <!-- 页头：与珍宝馆首页视觉风格一致 -->
+    <header class="su_topbar" aria-label="顶部导航">
+        <a class="su_brand" href="treasure.html" aria-label="中华珍宝馆首页">
+            <img src="images/中华珍宝馆.png" alt="中华珍宝馆图标">
+            <span class="su_brand-name">中华珍宝馆</span>
+        </a>
+        <nav class="su_topbar-side" aria-label="页面操作">
+            <a class="su_topbar-link" href="treasure.html">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>返回珍宝馆</span>
+            </a>
+        </nav>
+    </header>
+
+    <main class="su_main">
+        <!-- 加载中：骨架屏 -->
+        <section id="su_loading" class="su_state" aria-label="加载中">
+            <div class="su_skeleton">
+                <div class="su_skeleton-media su_shimmer"></div>
+                <div class="su_skeleton-info">
+                    <div class="su_skeleton-line su_skeleton-line--title su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--tags su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--meta su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--meta su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--button su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--text su_shimmer"></div>
+                    <div class="su_skeleton-line su_skeleton-line--text su_shimmer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 加载失败 / 无效 id：错误提示 -->
+        <section id="su_error" class="su_state" hidden>
+            <div class="su_error-card">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <h1 id="su_errorTitle" class="su_error-title">无法查看作品详情</h1>
+                <p id="su_errorText" class="su_error-text"></p>
+                <a class="su_back-link" href="treasure.html">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span>返回珍宝馆</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 作品详情 -->
+        <section id="su_detail" class="su_state" hidden>
+            <article class="su_detail-card">
+                <div class="su_gallery">
+                    <div id="su_stage" class="su_stage">
+                        <img id="su_mainImage" class="su_main-image" src="" alt="">
+                        <canvas id="su_magnifier" class="su_magnifier" width="180" height="180" hidden aria-hidden="true"></canvas>
+                        <span class="su_stage-hint">
+                            <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                            <span>鼠标悬停放大 2 倍细赏</span>
+                        </span>
+                    </div>
+                    <p class="su_stage-caption">将鼠标移到画面上，通过放大镜细赏笔触与色彩细节（2 倍局部放大）</p>
+                </div>
+
+                <div class="su_info">
+                    <p class="su_info-eyebrow">馆藏珍品 · COLLECTION</p>
+                    <h1 id="su_infoTitle" class="su_info-title"></h1>
+                    <div class="su_info-tags">
+                        <span id="su_tagDynasty" class="su_tag"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span></span></span>
+                        <span id="su_tagCategory" class="su_tag"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span></span></span>
+                        <span id="su_tagCollection" class="su_tag"><i class="fa-solid fa-landmark" aria-hidden="true"></i><span></span></span>
+                    </div>
+                    <ul class="su_meta-list">
+                        <li class="su_meta-item">
+                            <span class="su_meta-label">作者</span>
+                            <span id="su_metaAuthor" class="su_meta-value"></span>
+                        </li>
+                        <li class="su_meta-item">
+                            <span class="su_meta-label">尺寸</span>
+                            <span id="su_metaSize" class="su_meta-value"></span>
+                        </li>
+                        <li class="su_meta-item">
+                            <span class="su_meta-label">馆藏</span>
+                            <span id="su_metaCollection" class="su_meta-value"></span>
+                        </li>
+                        <li class="su_meta-item">
+                            <span class="su_meta-label">浏览量</span>
+                            <span id="su_metaViews" class="su_meta-value"></span>
+                        </li>
+                    </ul>
+                    <button id="su_favButton" class="su_fav-button" type="button" aria-pressed="false">
+                        <i id="su_favIcon" class="fa-regular fa-heart" aria-hidden="true"></i>
+                        <span id="su_favText">加入收藏</span>
+                    </button>
+                    <section class="su_text-block">
+                        <h2 class="su_block-title">作品简介</h2>
+                        <p id="su_textDescription" class="su_block-text"></p>
+                    </section>
+                    <section class="su_text-block">
+                        <h2 class="su_block-title">创作背景</h2>
+                        <p id="su_textBackground" class="su_block-text"></p>
+                    </section>
+                </div>
+            </article>
+
+            <section class="su_related" aria-label="相关推荐">
+                <div class="su_related-head">
+                    <h2 class="su_related-title">相关推荐</h2>
+                    <p class="su_related-subtitle">同分类的其他馆藏珍品</p>
+                </div>
+                <div id="su_relatedGrid" class="su_related-grid">
+                    <a class="su_related-card su_related-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_skeleton-thumb su_shimmer"></span>
+                        <span class="su_skeleton-line su_shimmer"></span>
+                    </a>
+                    <a class="su_related-card su_related-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_skeleton-thumb su_shimmer"></span>
+                        <span class="su_skeleton-line su_shimmer"></span>
+                    </a>
+                    <a class="su_related-card su_related-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_skeleton-thumb su_shimmer"></span>
+                        <span class="su_skeleton-line su_shimmer"></span>
+                    </a>
+                    <a class="su_related-card su_related-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_skeleton-thumb su_shimmer"></span>
+                        <span class="su_skeleton-line su_shimmer"></span>
+                    </a>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="su_footer">
+        <p>苏妍 · 24001010926 · 2026-12-07</p>
+    </footer>
+
+    <script src="js/libs/supabase.js"></script><script src="js/su_config.js"></script>
+    <script src="js/su_art_detail.js"></script>
+</body>
+</html>

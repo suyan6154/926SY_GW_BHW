@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于项目 · 苏妍 · 校园信息平台</title>
+  <link rel="stylesheet" href="css/su_main.css">
+  <style>
+    /* 补充样式（类名 su_ 前缀） */
+    .su_about-back {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: var(--su_ink-dim);
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .su_about-back:hover {
+      color: var(--su_accent);
+      transform: translateX(-3px);
+    }
+
+    .su_about-section {
+      margin-bottom: 34px;
+    }
+
+    .su_about-heading {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--su_line);
+    }
+
+    .su_about-text {
+      margin: 0 0 10px;
+      color: var(--su_ink-dim);
+      font-size: 14px;
+    }
+
+    .su_about-text strong {
+      color: var(--su_ink);
+      font-weight: 600;
+    }
+
+    .su_tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .su_tech-item {
+      padding: 16px 18px;
+      border: 1px solid var(--su_line);
+      border-radius: var(--su_radius);
+      background: var(--su_card-bg);
+      backdrop-filter: blur(14px);
+    }
+
+    .su_tech-item__name {
+      margin: 0 0 6px;
+      color: var(--su_accent);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .su_tech-item__desc {
+      margin: 0;
+      color: var(--su_ink-dim);
+      font-size: 13px;
+    }
+
+    .su_author-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .su_author-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--su_line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 15px;
+    }
+
+    .su_author-item__label {
+      color: var(--su_ink-dim);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+
+    .su_catalog-list {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .su_catalog-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--su_line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 14px;
+    }
+
+    .su_catalog-item__name {
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .su_catalog-item__file {
+      color: var(--su_accent);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    a.su_catalog-item__file:hover {
+      text-decoration: underline;
+    }
+
+    .su_catalog-item__desc {
+      color: var(--su_ink-dim);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="su_canvas"></canvas>
+
+  <header class="su_header">
+    <div class="su_header__inner">
+      <a class="su_about-back" href="index.html">← 返回首页</a>
+      <p class="su_eyebrow">关于项目 · About</p>
+      <h1 class="su_title">中华珍宝馆 · 校园信息平台</h1>
+      <p class="su_subtitle">HTML5 / CSS3 / 原生 JavaScript / Supabase</p>
+    </div>
+  </header>
+
+  <main class="su_main">
+    <!-- 项目介绍 -->
+    <section class="su_about-section">
+      <h2 class="su_about-heading">项目介绍</h2>
+      <p class="su_about-text">本项目为《高级网页设计 I》三级项目，选题为<strong>“中华珍宝馆 · 校园信息平台”</strong>，
+        以中国书画珍品展示为主线，融合校园新闻资讯，构成一个轻量级的信息展示与检索平台。</p>
+      <p class="su_about-text">平台包含<strong>珍宝馆展示</strong>（每日推荐、推荐画单、热搜榜）、
+        <strong>作品详情</strong>、<strong>校园新闻列表与详情</strong>、<strong>登录注册</strong>、
+        <strong>个人中心（收藏与搜索历史）</strong>、<strong>全站搜索</strong>等模块；
+        数据层基于 <strong>Supabase</strong>（PostgreSQL）提供 REST 接口，作品、新闻、用户、收藏等表各含 20 条模拟数据。</p>
+    </section>
+
+    <!-- 技术架构 -->
+    <section class="su_about-section">
+      <h2 class="su_about-heading">技术架构</h2>
+      <div class="su_tech-grid">
+        <div class="su_tech-item">
+          <h3 class="su_tech-item__name">HTML5</h3>
+          <p class="su_tech-item__desc">语义化页面结构，header / main / footer 分区，PC 端布局。</p>
+        </div>
+        <div class="su_tech-item">
+          <h3 class="su_tech-item__name">CSS3</h3>
+          <p class="su_tech-item__desc">Grid / Flex 弹性布局、CSS 变量、渐变与动效，样式全部外置或内联本地文件。</p>
+        </div>
+        <div class="su_tech-item">
+          <h3 class="su_tech-item__name">原生 JavaScript</h3>
+          <p class="su_tech-item__desc">严格模式 ES5+ 代码，DOM 渲染、事件绑定、localStorage 状态管理，不使用框架。</p>
+        </div>
+        <div class="su_tech-item">
+          <h3 class="su_tech-item__name">Supabase</h3>
+          <p class="su_tech-item__desc">supabase-js 本地引入，REST 接口查询 su_works / su_news 等表，公开只读策略。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作者信息 -->
+    <section class="su_about-section">
+      <h2 class="su_about-heading">作者信息</h2>
+      <div class="su_author-card">
+        <span class="su_author-item"><span class="su_author-item__label">姓名</span>苏妍</span>
+        <span class="su_author-item"><span class="su_author-item__label">学号</span>24001010926</span>
+        <span class="su_author-item"><span class="su_author-item__label">完成时间</span>2026-12-07</span>
+        <span class="su_author-item"><span class="su_author-item__label">辅助大模型</span>GLM-5.3-Flash</span>
+      </div>
+    </section>
+
+    <!-- 页面目录 -->
+    <section class="su_about-section">
+      <h2 class="su_about-heading">页面目录</h2>
+      <ul id="su_aboutCatalog" class="su_catalog-list"></ul>
+    </section>
+  </main>
+
+  <footer class="su_footer">苏妍 · 24001010926 · 2026-12-07</footer>
+
+  <script src="js/su_bg.js"></script>
+  <script src="js/su_about.js"></script>
+</body>
+</html>

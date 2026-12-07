@@ -28,6 +28,36 @@ const su_pages = [
     su_file: 'news.html',
     su_desc: '从 Supabase 读取校园新闻，支持分类筛选、关键词搜索与置顶展示。',
     su_tags: ['Supabase', '列表']
+  },
+  {
+    su_title: '搜索结果页',
+    su_file: 'search.html',
+    su_desc: '跨珍宝作品与新闻资讯的关键词检索，支持搜索历史记录。',
+    su_tags: ['搜索', 'localStorage']
+  },
+  {
+    su_title: '登录页',
+    su_file: 'login.html',
+    su_desc: '表单正则校验 + canvas 图形验证码，登录态保持（token 存本地）。',
+    su_tags: ['RPC', 'canvas 验证码']
+  },
+  {
+    su_title: '注册页',
+    su_file: 'register.html',
+    su_desc: '用户名唯一性校验、邮箱格式校验与图形验证码，注册接口实测通过。',
+    su_tags: ['表单校验', 'RPC']
+  },
+  {
+    su_title: '个人中心',
+    su_file: 'profile.html',
+    su_desc: '登录态展示、我的收藏与搜索历史，未登录自动跳转登录页。',
+    su_tags: ['鉴权', '收藏']
+  },
+  {
+    su_title: '关于页',
+    su_file: 'about.html',
+    su_desc: '项目概况、技术架构与页面目录说明。',
+    su_tags: ['静态']
   }
 ];
 

@@ -327,3 +327,22 @@ union all select 'su_users', count(*) from public.su_users
 union all select 'su_favorites', count(*) from public.su_favorites;
 -- 结果：20 / 20 / 20 / 20 / 20
 ```
+
+## 13. 登录/注册页开发时的 curl 接口实测（2026-12-07）
+
+通过 Data API（POST /rest/v1/rpc/...，头 apikey）实测，插入 1 条探针用户（按任务要求保留，不清理）：
+
+- 注册成功：`su_fn_register('su_probe_20261207a','test123456','probe_20261207a@test.com')`
+  → `{"code":0,"message":"ok","data":{"su_id":23,"su_username":"su_probe_20261207a","su_email":"probe_20261207a@test.com","su_avatar":"images/su_avatar_default.png"}}`
+  （等价 INSERT：向 su_users 新增 su_id=23 的探针账号，密码经函数内哈希存储）
+- 重复注册：同参数再次调用 → `{"code":409,"message":"用户名或邮箱已存在","data":null}`
+- 登录成功：`su_fn_login('su_probe_20261207a','test123456')` → `{"code":0,...,"su_token":"913819..."}`（登录不写库以外的表，仅返回 token）
+- 密码错误：`su_fn_login('su_probe_20261207a','wrongpass123')` → `{"code":401,"message":"用户名或密码错误","data":null}`
+
+当前 su_users 数据量：21（20 条模拟数据 + 1 条探针账号）。
+
+补充说明：阶段 3 浏览器验证时新增 1 个短用户名测试账号（登录页前端校验用户名 3-16 位，此前探针账号 18 位无法走 UI 登录）：
+
+- 注册成功：su_fn_register('su_yan01','test123456','suyan01@test.com')
+  → {"code":0,"message":"ok","data":{"su_id":24,"su_username":"su_yan01",...}}
+- 用途：登录页端到端手工演示与验收；当前 su_users 数据量：22（20 模拟 + 2 测试账号）

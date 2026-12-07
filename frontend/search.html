@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 · 中华珍宝馆</title>
+    <link rel="stylesheet" href="css/su_search.css">
+</head>
+<body>
+    <header class="su_topbar">
+        <div class="su_topbar__brand">
+            <a class="su_brand" href="treasure.html" aria-label="中华珍宝馆首页">
+                <img src="images/中华珍宝馆.png" alt="中华珍宝馆图标">
+                <span class="su_brand__name">中华珍宝馆</span>
+            </a>
+            <a class="su_topbar__home" href="index.html">返回首页</a>
+        </div>
+
+        <label class="su_search-box" aria-label="搜索框">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" stroke-width="2.2"/>
+                <path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <input id="su_searchInput" type="search" placeholder="搜索作品、艺术家或新闻…" aria-label="搜索内容">
+        </label>
+    </header>
+
+    <main class="su_search-main">
+        <p id="su_resultSummary" class="su_result-summary">输入关键词开始搜索</p>
+
+        <!-- 珍宝作品 -->
+        <section class="su_group">
+            <div class="su_group__head">
+                <h2 class="su_group__title">珍宝作品</h2>
+                <span id="su_workCount" class="su_group__count">0 件</span>
+            </div>
+            <div id="su_workGrid" class="su_work-grid"></div>
+            <p id="su_workEmpty" class="su_group__empty" hidden>没有找到相关作品，换个关键词试试吧。</p>
+        </section>
+
+        <!-- 新闻资讯 -->
+        <section class="su_group">
+            <div class="su_group__head">
+                <h2 class="su_group__title">新闻资讯</h2>
+                <span id="su_newsCount" class="su_group__count">0 条</span>
+            </div>
+            <div id="su_newsList" class="su_news-list"></div>
+            <p id="su_newsEmpty" class="su_group__empty" hidden>没有找到相关新闻，换个关键词试试吧。</p>
+        </section>
+
+        <p id="su_globalEmpty" class="su_global-empty" hidden></p>
+    </main>
+
+    <footer class="su_footer">苏妍 · 24001010926 · 2026-12-07</footer>
+
+    <script src="js/libs/supabase.js"></script>
+    <script src="js/su_config.js"></script>
+    <script src="js/su_search.js"></script>
+</body>
+</html>

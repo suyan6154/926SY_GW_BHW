@@ -1,0 +1,317 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash */
+
+/* ============ 变量（与 su_main.css 同一套设计语言） ============ */
+:root {
+  --su_bg: #070b18;
+  --su_ink: #e9eefc;
+  --su_ink-dim: #9aa8c7;
+  --su_line: rgba(148, 173, 255, 0.16);
+  --su_accent: #5ad1ff;
+  --su_accent-two: #a779ff;
+  --su_card-bg: rgba(18, 27, 50, 0.62);
+  --su_radius: 18px;
+  --su_error: #ff6b81;
+  --su_success: #4ade80;
+}
+
+/* ============ 基础 ============ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(90, 209, 255, 0.16), transparent 60%),
+    radial-gradient(820px 620px at 88% 8%, rgba(167, 121, 255, 0.16), transparent 62%),
+    radial-gradient(700px 700px at 50% 110%, rgba(48, 96, 200, 0.18), transparent 65%),
+    var(--su_bg);
+  color: var(--su_ink);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ 页头 ============ */
+.su_auth-header {
+  padding: 64px 24px 0;
+  text-align: center;
+}
+
+.su_auth-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: rgba(90, 209, 255, 0.08);
+  color: var(--su_accent);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.su_auth-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--su_accent);
+  box-shadow: 0 0 10px var(--su_accent);
+}
+
+.su_auth-title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  background: linear-gradient(100deg, #ffffff 8%, var(--su_accent) 46%, var(--su_accent-two) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.su_auth-subtitle {
+  margin: 12px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+/* ============ 主体：认证卡片 ============ */
+.su_auth-main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 24px 52px;
+}
+
+.su_auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 30px 30px 26px;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_card-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -30px rgba(90, 209, 255, 0.4);
+}
+
+.su_auth-card-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.su_auth-card-desc {
+  margin: 0 0 22px;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+/* ============ 表单 ============ */
+.su_form-field {
+  margin-bottom: 16px;
+}
+
+.su_field-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.su_input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.su_input-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.su_input {
+  width: 100%;
+  padding: 11px 14px 11px 38px;
+  border: 1px solid var(--su_line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--su_ink);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+}
+
+.su_input::placeholder {
+  color: rgba(154, 168, 199, 0.55);
+}
+
+.su_input:focus {
+  border-color: rgba(90, 209, 255, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(90, 209, 255, 0.14);
+}
+
+.su_input--invalid {
+  border-color: rgba(255, 107, 129, 0.65);
+  box-shadow: 0 0 0 3px rgba(255, 107, 129, 0.12);
+}
+
+.su_field-error {
+  margin: 6px 0 0;
+  color: var(--su_error);
+  font-size: 12.5px;
+}
+
+.su_field-error:empty {
+  display: none;
+}
+
+/* ============ 图形验证码 ============ */
+.su_captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.su_captcha-row .su_input-wrap {
+  flex: 1;
+}
+
+.su_captcha-canvas {
+  flex: 0 0 auto;
+  border: 1px solid var(--su_line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.su_captcha-canvas:hover {
+  border-color: rgba(90, 209, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(90, 209, 255, 0.1);
+}
+
+.su_captcha-hint {
+  margin: 6px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 12px;
+}
+
+/* ============ 提交按钮 ============ */
+.su_submit-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(120deg, var(--su_accent), var(--su_accent-two));
+  color: #06101f;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, opacity 0.24s ease;
+}
+
+.su_submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -12px rgba(90, 209, 255, 0.6);
+}
+
+.su_submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============ 服务端消息（错误 / 成功） ============ */
+.su_form-message {
+  display: none;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+.su_form-message--error {
+  display: block;
+  border: 1px solid rgba(255, 107, 129, 0.4);
+  background: rgba(255, 107, 129, 0.1);
+  color: var(--su_error);
+}
+
+.su_form-message--success {
+  display: block;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--su_success);
+}
+
+/* ============ 登录 / 注册切换 ============ */
+.su_auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--su_ink-dim);
+  font-size: 13.5px;
+}
+
+.su_auth-switch a {
+  color: var(--su_accent);
+  text-decoration: none;
+  transition: color 0.24s ease;
+}
+
+.su_auth-switch a:hover {
+  color: var(--su_accent-two);
+  text-decoration: underline;
+}
+
+/* ============ 页脚 ============ */
+.su_auth-footer {
+  padding: 22px 24px 30px;
+  border-top: 1px solid var(--su_line);
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 640px) {
+  .su_auth-header {
+    padding-top: 44px;
+  }
+
+  .su_auth-card {
+    padding: 24px 20px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su_submit-btn,
+  .su_captcha-canvas,
+  .su_input,
+  .su_auth-switch a {
+    transition: none;
+  }
+}

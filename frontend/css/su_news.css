@@ -412,6 +412,19 @@ body {
   font-size: 12px;
 }
 
+/* ============ 详情页跳转链接 ============ */
+.su_row-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.su_row-link > .su_top-card {
+  height: 100%;
+}
+
 .su_list__empty {
   margin: 0;
   padding: 22px 4px;

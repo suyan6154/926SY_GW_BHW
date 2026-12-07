@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>苏妍 · 注册</title>
+  <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/su_auth.css">
+</head>
+<body>
+  <header class="su_auth-header">
+    <p class="su_auth-eyebrow">校园信息平台 · 账号中心</p>
+    <h1 class="su_auth-title">创建账号</h1>
+    <p class="su_auth-subtitle">注册一个账号，开启校园信息之旅</p>
+  </header>
+
+  <main class="su_auth-main">
+    <section class="su_auth-card">
+      <h2 class="su_auth-card-title">新用户注册</h2>
+      <p class="su_auth-card-desc">用户名 + 密码 + 邮箱 + 图形验证码</p>
+
+      <form id="su_registerForm" novalidate>
+        <div class="su_form-field">
+          <label class="su_field-label" for="su_registerUsername">用户名</label>
+          <div class="su_input-wrap">
+            <i class="fa-solid fa-user su_input-icon" aria-hidden="true"></i>
+            <input class="su_input" type="text" id="su_registerUsername" name="su_username"
+              placeholder="3-16 位字母、数字或下划线" autocomplete="username" maxlength="16">
+          </div>
+          <p class="su_field-error" id="su_registerUsernameError"></p>
+        </div>
+
+        <div class="su_form-field">
+          <label class="su_field-label" for="su_registerPassword">密码</label>
+          <div class="su_input-wrap">
+            <i class="fa-solid fa-lock su_input-icon" aria-hidden="true"></i>
+            <input class="su_input" type="password" id="su_registerPassword" name="su_password"
+              placeholder="6-20 位" autocomplete="new-password" maxlength="20">
+          </div>
+          <p class="su_field-error" id="su_registerPasswordError"></p>
+        </div>
+
+        <div class="su_form-field">
+          <label class="su_field-label" for="su_registerConfirm">确认密码</label>
+          <div class="su_input-wrap">
+            <i class="fa-solid fa-key su_input-icon" aria-hidden="true"></i>
+            <input class="su_input" type="password" id="su_registerConfirm" name="su_confirm"
+              placeholder="再次输入密码" autocomplete="new-password" maxlength="20">
+          </div>
+          <p class="su_field-error" id="su_registerConfirmError"></p>
+        </div>
+
+        <div class="su_form-field">
+          <label class="su_field-label" for="su_registerEmail">邮箱</label>
+          <div class="su_input-wrap">
+            <i class="fa-solid fa-envelope su_input-icon" aria-hidden="true"></i>
+            <input class="su_input" type="email" id="su_registerEmail" name="su_email"
+              placeholder="example@mail.com" autocomplete="email">
+          </div>
+          <p class="su_field-error" id="su_registerEmailError"></p>
+        </div>
+
+        <div class="su_form-field">
+          <label class="su_field-label" for="su_registerCaptcha">图形验证码</label>
+          <div class="su_captcha-row">
+            <div class="su_input-wrap">
+              <i class="fa-solid fa-shield-halved su_input-icon" aria-hidden="true"></i>
+              <input class="su_input" type="text" id="su_registerCaptcha" name="su_captcha"
+                placeholder="不区分大小写" autocomplete="off" maxlength="4">
+            </div>
+            <canvas class="su_captcha-canvas" id="su_captchaCanvas" width="118" height="43"
+              title="点击刷新验证码" aria-label="图形验证码，点击刷新"></canvas>
+          </div>
+          <p class="su_field-error" id="su_registerCaptchaError"></p>
+          <p class="su_captcha-hint">看不清？点击图片刷新</p>
+        </div>
+
+        <button class="su_submit-btn" type="submit" id="su_registerSubmit">注 册</button>
+        <p class="su_form-message" id="su_registerMessage" role="alert"></p>
+      </form>
+
+      <p class="su_auth-switch">已有账号？<a href="login.html">去登录</a></p>
+    </section>
+  </main>
+
+  <footer class="su_auth-footer">苏妍 · 24001010926 · 2026-12-07</footer>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/su_register.js"></script>
+</body>
+</html>
