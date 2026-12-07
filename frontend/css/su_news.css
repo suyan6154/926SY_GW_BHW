@@ -238,8 +238,9 @@ body {
 
 .su_top-card__cover {
   position: relative;
-  aspect-ratio: 16 / 9;
+  height: 180px;
   background: #ececec;
+  overflow: hidden;
 }
 
 .su_top-card__cover img {
@@ -329,7 +330,7 @@ body {
 .su_row__cover {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 132px;
   border-radius: 10px;
   overflow: hidden;
   background: #ececec;
@@ -453,8 +454,7 @@ body {
 }
 
 .su_skeleton.su_row__cover {
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 132px;
 }
 
 @keyframes su_pulse {

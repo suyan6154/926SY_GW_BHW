@@ -216,7 +216,7 @@ input {
 }
 
 .su_work-card__cover {
-    aspect-ratio: 4 / 3;
+    height: 150px;
     background: #f1f1f1;
     overflow: hidden;
 }
@@ -346,7 +346,7 @@ input {
 }
 
 .su_work-card--skeleton .su_skeleton-cover {
-    aspect-ratio: 4 / 3;
+    height: 150px;
 }
 
 .su_work-card--skeleton .su_skeleton-line {

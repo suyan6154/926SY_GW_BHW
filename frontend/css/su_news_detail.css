@@ -102,7 +102,7 @@ body {
 
 .su_detail-cover {
   position: relative;
-  aspect-ratio: 16 / 9;
+  height: 320px;
   border-radius: 12px;
   overflow: hidden;
   background: #ececec;
@@ -253,7 +253,7 @@ body {
 .su_related-row__cover {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 110px;
   border-radius: 10px;
   overflow: hidden;
   background: #ececec;
@@ -327,10 +327,12 @@ body {
   width: 68%;
 }
 
-.su_skeleton.su_detail-cover,
+.su_skeleton.su_detail-cover {
+  height: 320px;
+}
+
 .su_skeleton.su_related-row__cover {
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 110px;
 }
 
 @keyframes su_pulse {
