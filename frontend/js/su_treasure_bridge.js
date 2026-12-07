@@ -62,7 +62,7 @@
   function su_injectAiChat() {
     var su_link = document.createElement('link');
     su_link.rel = 'stylesheet';
-    su_link.href = 'css/su_ai_chat.css?v=20261207';
+    su_link.href = 'css/su_ai_chat.css?v=20261207c';
     document.head.appendChild(su_link);
 
     var su_chat = document.createElement('script');

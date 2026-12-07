@@ -50,16 +50,17 @@
   display: flex;
 }
 
-/* 全屏放大态：铺满视口，消息区拉伸、输入区贴底（面板本身为 flex 纵向布局） */
+/* 放大态：居中适中尺寸（不再铺满全屏），消息区拉伸、输入区贴底 */
 .su_ai_panel.su_ai_panel--max {
-  inset: 0;
-  right: 0;
-  bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  top: 50%;
+  width: min(860px, 92vw);
+  height: min(600px, 82vh);
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+  box-shadow: 0 22px 60px rgba(36, 36, 36, 0.22);
 }
 
 /* ============ 头部（金棕细条 + 标题 + 关闭） ============ */

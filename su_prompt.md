@@ -191,3 +191,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-07 21:40:00 | 模型：GLM-5.3-Flash
 
 修复两项：1) AI 客服数据来源缺失——su-ai-chat 升级 v6，检索改为全量拉取 su_works（40）与 su_news（20）后双向 includes 匹配（问题含标题/作者/朝代 或 标题含关键词），解决中文分词导致的 ilike 不命中；2) treasure.html 推荐画单等 11.html 死链改为源码级真实链接（gallery.html?cat=分类 / ?sort=new / news.html / gallery.html），file:// 直开不再文件不存在，桥接的详情页精准匹配保留为运行时增强。
+
+## 2026-12-07 22:00:00 | 模型：GLM-5.3-Flash
+
+两项调整：1) AI 客服放大态改为居中适中尺寸 min(860px,92vw)×min(600px,82vh)（不再铺满全屏），保留 ESC 还原与按钮切换；2) treasure.html 每日推荐/热搜卡片源码级直达对应详情页——按标题双向匹配 su_works 写入 art-detail.html?id=x 共 20 处（行书题图赞、明沈周山水册库中无对应保留 gallery），永和宫壁画省略号用 4 字前缀唯一匹配命中朝元图。
