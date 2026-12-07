@@ -188,9 +188,53 @@
     });
   }
 
+  /* ============ 顶栏功能接线（搜索框 / 工具图标，不改动 treasure.html 结构） ============ */
+  function su_wireTopbar() {
+    // 搜索框：回车跳搜索结果页；相机按钮同样进入搜索页
+    var su_searchInput = document.querySelector('.search input[type="search"]');
+    if (su_searchInput) {
+      su_searchInput.addEventListener('keydown', function (su_evt) {
+        if (su_evt.key === 'Enter') {
+          var su_kw = su_searchInput.value.trim();
+          window.location.href = su_kw ? 'search.html?kw=' + encodeURIComponent(su_kw) : 'search.html';
+        }
+      });
+    }
+    var su_imageSearch = document.querySelector('.image-search');
+    if (su_imageSearch) {
+      su_imageSearch.addEventListener('click', function () {
+        window.location.href = 'search.html';
+      });
+    }
+
+    // 右侧工具图标：按 aria-label 分发到对应功能页
+    var su_utils = document.querySelectorAll('.utility');
+    Array.prototype.forEach.call(su_utils, function (su_btn) {
+      var su_label = su_btn.getAttribute('aria-label') || '';
+      var su_target = '';
+      if (su_label === '收藏和画单') {
+        su_target = 'profile.html';
+      } else if (su_label === '消息') {
+        su_target = 'news.html';
+      } else if (su_label === '个人中心') {
+        su_target = localStorage.getItem('su_login_user') ? 'profile.html' : 'login.html';
+      }
+      if (!su_target) return;
+      su_btn.addEventListener('click', function () {
+        window.location.href = su_target;
+      });
+      console.log(su_logTag + ' 顶栏「' + su_label + '」已接线 → ' + su_target);
+    });
+  }
+
   function su_start() {
     if (su_started) return;
     su_started = true;
+    try {
+      su_wireTopbar();
+    } catch (su_e) {
+      console.error(su_logTag + ' 顶栏接线异常：', su_e);
+    }
     su_loadDependencies()
       .then(function () {
         if (!window.supabase || !window.su_config) {
