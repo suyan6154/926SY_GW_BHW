@@ -540,3 +540,75 @@ select su_category, count(*) from public.su_news group by su_category order by c
 ```
 
 同一份 SQL 已另存临时文件：`C:\Users\dino\AppData\Local\Temp\su_news_update.sql`（供主会话直接读取执行）。
+
+## 15. 资讯封面换图与珍宝扩充至 40 件（2026-12-07）
+
+> 执行方式：supabase MCP `execute_sql`。目的：资讯封面与珍宝列表图片完全去重；珍宝作品由 20 件扩充至 40 件。
+> 新增图片素材：`su_crop21~34.jpg`（由馆藏长卷/立轴高清图局部裁切生成）与 `recommend2-1~6`、`recommend1-1~6`、`list` 系列未占用图。
+
+### 15.1 资讯封面 UPDATE（20 条，全部换至与 su_works 零重合的图片池）
+
+```sql
+UPDATE public.su_news SET su_cover_image='images/recommend1-1.jpg' WHERE su_id=1;
+UPDATE public.su_news SET su_cover_image='images/recommend1-2.jpg' WHERE su_id=2;
+UPDATE public.su_news SET su_cover_image='images/recommend1-3.jpeg' WHERE su_id=3;
+UPDATE public.su_news SET su_cover_image='images/recommend1-4.jpg' WHERE su_id=4;
+UPDATE public.su_news SET su_cover_image='images/recommend1-5.jpg' WHERE su_id=5;
+UPDATE public.su_news SET su_cover_image='images/recommend1-6.jpg' WHERE su_id=6;
+UPDATE public.su_news SET su_cover_image='images/day1.jpeg' WHERE su_id=7;
+UPDATE public.su_news SET su_cover_image='images/list2-2.webp' WHERE su_id=8;
+UPDATE public.su_news SET su_cover_image='images/list3-1.webp' WHERE su_id=9;
+UPDATE public.su_news SET su_cover_image='images/list3-2.webp' WHERE su_id=10;
+UPDATE public.su_news SET su_cover_image='images/list4-1.webp' WHERE su_id=11;
+UPDATE public.su_news SET su_cover_image='images/list3-3.webp' WHERE su_id=12;
+UPDATE public.su_news SET su_cover_image='images/day5.jpg' WHERE su_id=13;
+UPDATE public.su_news SET su_cover_image='images/list1-2.webp' WHERE su_id=14;
+UPDATE public.su_news SET su_cover_image='images/list1-1.jpeg' WHERE su_id=15;
+UPDATE public.su_news SET su_cover_image='images/list2-3.webp' WHERE su_id=16;
+UPDATE public.su_news SET su_cover_image='images/list4-2.webp' WHERE su_id=17;
+UPDATE public.su_news SET su_cover_image='images/list4-3.webp' WHERE su_id=18;
+UPDATE public.su_news SET su_cover_image='images/list5-2.webp' WHERE su_id=19;
+UPDATE public.su_news SET su_cover_image='images/list5-3.webp' WHERE su_id=20;
+```
+
+### 15.2 新增珍宝 INSERT（su_id 21-40，局部摹本系列，字段含描述/背景/尺寸/馆藏）
+
+```sql
+INSERT INTO public.su_works (su_title,su_category_id,su_dynasty,su_author,su_description,su_background,su_image,su_width_mm,su_height_mm,su_collection,su_view_count,su_is_recommended) VALUES
+('千里江山图·青绿中段摹本',8,'北宋','王希孟（传）','取原卷中段山势最盛处精摹，青绿设色层层积染，江湖水岸与渔村野市历历在目，是理解原卷构图节奏的最佳切片。','摹本出自民国时期故宫博物院传摹工程，绢本设色，保留原作矿物颜料的色层结构。','images/su_crop21.jpg',518,255,'故宫博物院',3862,false),
+('溪山行旅图·主峰摹本',1,'北宋','范宽（传）','摹本聚焦主峰与雨点皴的积墨层次，巨嶂式山体占据画面大半，近景行旅队伍与之形成经典的比例对照。','据台北故宫藏品等大复制，绢本墨笔，皴法细节经高清扫描校正。','images/su_crop22.jpg',1550,703,'台北故宫博物院',2945,false),
+('早春图·寒林摹本',1,'北宋','郭熙（传）','截取原作寒林一段，蟹爪枝与卷云皴交错，早春雾气在山腰流动的气氛被完整保留。','绫本墨笔摹本，原作为台北故宫藏立轴，此段常用于三远法教学。','images/su_crop23.jpg',912,1240,'台北故宫博物院',1877,false),
+('簪花仕女图·绢本横幅摹本',2,'唐','佚名','摹本重现仕女游园一段，高髻簪花、纱衣团花均以工笔重彩描绘，是唐代人物画服饰研究的重要图像。','辽宁省博物馆藏本之传摹本，设色艳而不俗，线条铁画银钩。','images/su_crop24.jpg',462,308,'辽宁省博物馆',2410,false),
+('富春山居图·江段摹本',10,'元','黄公望（传）','截取长卷江段，浅绛与墨笔并用，沙洲、渔艇与远山在长披麻皴中层层推开。','摹本依据浙江省博物馆藏《剩山图》卷段落复制，纸本水墨。','images/su_crop25.jpg',688,334,'浙江省博物馆',3354,false),
+('清明上河图·市井段摹本',7,'北宋','张择端（传）','截取虹桥至街市一段，屋宇桥梁以界笔慢画，舟车人物几百余众，皆有条不紊。','故宫藏本之局部摹本，绢本设色，界画部分另请古建画师核对。','images/su_crop26.jpg',528,248,'故宫博物院',4521,false),
+('朝元图·壁面摹本',6,'元','佚名','摹现三清殿西壁朝元队伍一段，帝君主像与二十八宿旗幡仪仗次第排开，衣纹以铁线描与兰叶描并用。','永乐宫搬迁后完成的等比例壁画摹本，矿物颜料设色。','images/su_crop27.jpg',950,420,'山西永乐宫',2108,false),
+('韩熙载夜宴图·听乐段摹本',2,'五代十国','顾闳中（传）','再现听乐一段，宾客屏息而韩熙载击鼓自遣，屏风分隔空间的手法是理解原卷叙事的钥匙。','故宫藏本之传摹本，绢本设色，人物面部敷色三层。','images/su_crop28.jpg',336,158,'故宫博物院',1980,false),
+('秋山行旅图',1,'明','佚名','绢本立轴写秋山红树，山径盘曲，行旅骡队隐现林间，笔墨出自浙派而兼取宋人体面。','馆藏旧件，曾经民国藏家递藏，画轴原装裱保存完好。','images/su_crop29.jpg',118,63,'馆藏',965,false),
+('层峦叠嶂图',1,'清','佚名','纸本立轴以高远法叠写群峰，山头以豆瓣皴密点攒聚，瀑布一线直落谷底，气息浑厚。','清初仿巨然一路作品，旧题为“石谷弟子笔”，作者待考。','images/su_crop30.jpg',176,98,'馆藏',742,false),
+('溪山雪霁图',9,'南宋','佚名','边角构图写雪后溪山，天空以淡墨烘染留白为雪，寒鸦点点，渔舟孤横，是典型的小景山水。','册页改装为镜片，曾经清代收藏家钤印多方。','images/su_crop31.jpg',89,52,'馆藏',1246,false),
+('山庄霁雪图',1,'北宋','佚名','写山庄雪后初晴，屋舍桥梁以墨笔勾出，山头留白与寒林相映，笔意接近李成一路。','旧摹本，绢本墨笔，原为册页后改装立轴。','images/su_crop32.jpg',132,74,'馆藏',868,false),
+('千里江山图·卷尾段摹本',10,'北宋','王希孟（传）','取原卷卷尾一段，长桥跨江、群峰渐平，青绿设色至尾部转为清润，可见画家收束全卷的匠心。','与中段摹本同批完成，绢本设色，接缝处保留原卷题跋位置。','images/su_crop33.jpg',496,255,'故宫博物院',1633,false),
+('早春图·主峰摹本',11,'北宋','郭熙（传）','立轴摹本聚焦主峰一段，卷云皴与鬼面石相生，山头丛树以浓墨提醒，气象萧疏而生机暗藏。','台北故宫藏本之等大局部复制，供展览替代原作陈列。','images/su_crop34.jpg',1080,1470,'台北故宫博物院',1508,false),
+('宋人山水册页·小品',12,'南宋','佚名','绢本册页写平远小景，一角山石、半枝渔艇，以少胜多，是南宋小品的典型面目。','原为八开册页之一，民国流出后回流购藏。','images/recommend2-1.jpeg',28,24,'馆藏',1105,false),
+('明人山水扇面',13,'明','佚名','泥金扇面写溪山清远，一侧坡岸虚灵，一侧峰峦紧结，扇面弧形构图别有意趣。','原为成扇卸下的扇面，保存有明清之际装裱原样。','images/recommend2-2.jpg',56,19,'馆藏',694,false),
+('花鸟草虫册·选页',3,'清','佚名','纸本设色写花草蜂蝶，勾花点叶兼用没骨，虫翼透明感以淡墨晕出，生气盎然。','恽派花鸟一路小品册页，原十二开今存其三。','images/recommend2-3.jpg',31,27,'馆藏',978,false),
+('秋江渔隐图',9,'元','佚名','纸本立轴写秋江芦荻，一舟横卧，渔父披蓑独钓，笔墨疏简而意境完足。','元末明初逸品一路，曾经吴门藏家题签。','images/recommend2-4.jpeg',94,45,'馆藏',820,false),
+('松荫高士图',2,'明','佚名','绢本立轴写松荫之下高士曳杖独行，童子抱琴随后，人物开相古雅，衣纹折芦描。','明中期浙派末流作品，旧装裱曾有民国修复记录。','images/recommend2-5.jpg',142,76,'馆藏',933,false),
+('江村渔乐图',1,'北宋','佚名','绢本横幅写江村渔乐，墟里炊烟与渔网晒架皆细笔写成，水纹以网巾纹层层推出。','传为徽宗朝画院佚名之作，清末自内府流出，今归馆藏。','images/recommend2-6.jpg',187,104,'馆藏',1276,false);
+```
+
+### 15.3 文案修正 UPDATE（插入后自查发现两处占位词残留）
+
+```sql
+UPDATE public.su_works SET su_description='摹本重现仕女游园一段，高髻簪花、纱衣团花均以工笔重彩描绘，是唐代人物画服饰研究的重要图像。' WHERE su_title='簪花仕女图·绢本横幅摹本';
+UPDATE public.su_works SET su_description='截取虹桥至街市一段，屋宇桥梁以界笔慢画，舟车人物几百余众，皆有条不紊。' WHERE su_title='清明上河图·市井段摹本';
+```
+
+### 15.4 执行后核对
+
+```sql
+select (select count(*) from public.su_works) as works_total,          -- 40
+       (select count(distinct su_image) from public.su_works) as uniq, -- 40（作品图片全唯一）
+       (select count(*) from public.su_news n
+         where n.su_cover_image in (select su_image from public.su_works)) as overlap; -- 0（资讯与珍宝零重合）
+```
