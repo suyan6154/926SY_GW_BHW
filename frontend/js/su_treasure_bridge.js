@@ -207,6 +207,15 @@
       });
     }
 
+    // 三横线菜单按钮 → 关于页
+    var su_menuButton = document.querySelector('.menu-button');
+    if (su_menuButton) {
+      su_menuButton.addEventListener('click', function () {
+        window.location.href = 'about.html';
+      });
+      console.log(su_logTag + ' 顶栏「菜单」已接线 → about.html');
+    }
+
     // 右侧工具图标：按 aria-label 分发到对应功能页
     var su_utils = document.querySelectorAll('.utility');
     Array.prototype.forEach.call(su_utils, function (su_btn) {
