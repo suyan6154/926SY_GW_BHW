@@ -117,3 +117,14 @@
 1. login.html + css/su_auth.css + js/su_login.js：用户名（/^[A-Za-z0-9_]{3,16}$/）、密码（6-20 位）正则行内红字提示（不用 alert）；自绘 canvas 图形验证码（4 位随机字母数字 + 干扰线 + 噪点，点击刷新，提交校验且不区分大小写）；提交调用 supabase RPC su_fn_login(p_username, p_password)；成功把 data 存 localStorage 键 su_login_user 并跳 profile.html，失败显示服务端 message；已登录访问登录页直接跳 profile.html；提供“去注册”链接；页脚 苏妍 · 24001010926 · 2026-12-07。
 2. register.html + js/su_register.js（共用 su_auth.css）：用户名/密码同上、确认密码一致校验、邮箱（/^[^\s@]+@[^\s@]+\.[^\s@]+$/）+ 同套 canvas 验证码；提交调用 RPC su_fn_register(p_username, p_password, p_email)；先用 curl 实测注册接口确认响应结构，用户名冲突（code 409）显示 message；注册成功提示后跳 login.html；提供“去登录”链接。
 要求：所有 CSS 类名、JS 变量、函数、id 一律 su_ 前缀；禁止 CDN 在线引用，图标用本地 fontawesome，supabase 引入 js/libs/supabase.js + js/su_config.js；数据与错误 console.log/console.error 输出；PC 端页头/主体/页脚布局，表单自定义 CSS 放外部文件 su_auth.css；视觉风格与 su_main.css 一致；node --check 校验 JS；不修改 su_nav.js、index.html 等其他已有文件。
+
+## 2026-12-07 17:00:00 | 模型：GLM-5.3-Flash
+
+重新规划并重做阶段三：treasure.html 允许修改但视觉效果必须保持还原度不变——作品内容改为 Supabase 数据驱动（su_works）、条目可点击跳转 art-detail.html?id=x、接入搜索入口 search.html；珍宝馆为网站主线，校园新闻模块保留为次要栏目。收藏功能在 art-detail 详情页已有，treasure 页保持视觉不变。
+
+## 2026-12-07 | 模型：GLM-5.3-Flash
+
+在 frontend/ 改造 treasure.html（数据驱动、可点击、有功能，视觉还原度完全不变，不改 CSS、不改 DOM 结构与类名，只改链接目标与注入数据渲染）：
+1. 新建 frontend/js/su_treasure_data.js（IIFE）：fetch su_works（select su_id,su_title,su_dynasty,su_author,su_image,su_view_count,su_is_recommended，console.log 输出）；每日推荐（.daily-track）优先取 su_is_recommended=true，不足 7 张按 su_id 补齐，渲染与原静态完全一致的作品卡 DOM（第 4、6 张加 daily-card-narrow），末尾保留 .daily-more 卡改 href=search.html；热搜榜（.hotlist-track）按 su_view_count 降序取前 15 渲染（第 6、10 名加 vip-badge），末尾保留 .album-more-hot 卡改 href=search.html；换一批（.daily-refresh）对每日推荐随机重排复用同一渲染函数；渐进增强：fetch 失败 console.error 并保留静态兜底内容不动；脚本放在页面原有轮播内联 script 之后加载。
+2. 修改 treasure.html 链接：每日推荐 7 卡→art-detail.html?id=8/16/17/18/15/19/20；热搜榜 15 卡→id=1..15（按千里江山图/溪山行旅图/早春图/簪花仕女图/富春山居图/明沈周山水/集王圣教序/清明上河图/永乐宫三清殿壁画/芥子园画传初集五卷/真草千字文/韩熙载夜宴图/曹全碑/多宝塔碑/兰亭序）；推荐画单 15 张 album-entry→对应代表作品 id；所有"点击查看更多"与区块标题链接→search.html；section-nav：绘画馆→search.html?kw=山水、书法馆→search.html?kw=楷、所有分馆→about.html、推荐画单/新发图/拾英→search.html、展览→news.html、会员→login.html；顶部 utilities 收藏和画单/个人中心→profile.html、消息→news.html（包 a 或加 click 跳转，外观不变）；搜索框回车或图片搜索按钮→search.html?kw=关键词（空不跳转）；</body> 前按顺序引入 js/libs/supabase.js、js/su_config.js、js/su_treasure_data.js。
+3. 头部注释时间更新为 2026-12-07、大模型 GLM-5.3-Flash；node --check 校验新 JS；grep 验证 11.html 引用清零、未改动 style 内容。
