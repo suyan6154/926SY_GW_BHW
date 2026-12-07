@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash -->
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-08 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>作品详情 - 中华珍宝馆</title>
     <link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="css/su_art_detail.css">
+    <link rel="stylesheet" href="css/su_art_detail.css?v=20261208">
     <link rel="stylesheet" href="css/su_ai_chat.css?v=20261207">
 </head>
 <body class="su_detail-page">
@@ -25,6 +25,13 @@
     </header>
 
     <main class="su_main">
+        <!-- 面包屑导航 -->
+        <nav class="su_breadcrumb" aria-label="面包屑导航">
+            <a href="treasure.html">珍宝馆</a>
+            <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            <span class="su_breadcrumb-current">作品详情</span>
+        </nav>
+
         <!-- 加载中：骨架屏 -->
         <section id="su_loading" class="su_state" aria-label="加载中">
             <div class="su_skeleton">
@@ -99,14 +106,6 @@
                         <i id="su_favIcon" class="fa-regular fa-heart" aria-hidden="true"></i>
                         <span id="su_favText">加入收藏</span>
                     </button>
-                    <section class="su_text-block">
-                        <h2 class="su_block-title">作品简介</h2>
-                        <p id="su_textDescription" class="su_block-text"></p>
-                    </section>
-                    <section class="su_text-block">
-                        <h2 class="su_block-title">创作背景</h2>
-                        <p id="su_textBackground" class="su_block-text"></p>
-                    </section>
                     <!-- AI 赏画导览 -->
                     <section id="su_aiGuide" class="su_ai-guide" aria-label="AI 赏画导览">
                         <h2 class="su_block-title">AI 赏画导览</h2>
@@ -123,43 +122,55 @@
                             <p id="su_aiGuideText" class="su_ai-guide__text"></p>
                         </div>
                     </section>
-
-                    <!-- 智能推荐 -->
-                    <section id="su_rec2" class="su_rec2" aria-label="智能推荐">
-                        <div class="su_rec2-head">
-                            <h2 class="su_block-title su_rec2-title">智能推荐</h2>
-                            <button id="su_rec2Button" class="su_rec2-button" type="button" disabled>
-                                <i class="fa-solid fa-rotate" aria-hidden="true"></i>
-                                <span>换一批</span>
-                            </button>
-                        </div>
-                        <p class="su_rec2-subtitle">根据本件作品的分类与朝代为你挑选</p>
-                        <div id="su_rec2Grid" class="su_rec2-grid">
-                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
-                                <span class="su_rec2-thumb su_shimmer"></span>
-                                <span class="su_rec2-line su_shimmer"></span>
-                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
-                            </a>
-                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
-                                <span class="su_rec2-thumb su_shimmer"></span>
-                                <span class="su_rec2-line su_shimmer"></span>
-                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
-                            </a>
-                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
-                                <span class="su_rec2-thumb su_shimmer"></span>
-                                <span class="su_rec2-line su_shimmer"></span>
-                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
-                            </a>
-                            <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
-                                <span class="su_rec2-thumb su_shimmer"></span>
-                                <span class="su_rec2-line su_shimmer"></span>
-                                <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
-                            </a>
-                        </div>
-                        <p id="su_rec2Hint" class="su_rec2-hint" hidden></p>
-                    </section>
                 </div>
             </article>
+
+            <!-- 作品简介 / 创作背景：白底卡片 -->
+            <section class="su_text-cards" aria-label="作品介绍与创作背景">
+                <section class="su_text-block">
+                    <h2 class="su_block-title">作品简介</h2>
+                    <p id="su_textDescription" class="su_block-text"></p>
+                </section>
+                <section class="su_text-block">
+                    <h2 class="su_block-title">创作背景</h2>
+                    <p id="su_textBackground" class="su_block-text"></p>
+                </section>
+            </section>
+
+            <!-- 智能推荐 -->
+            <section id="su_rec2" class="su_rec2" aria-label="智能推荐">
+                <div class="su_rec2-head">
+                    <h2 class="su_block-title su_rec2-title">智能推荐</h2>
+                    <button id="su_rec2Button" class="su_rec2-button" type="button" disabled>
+                        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                        <span>换一批</span>
+                    </button>
+                </div>
+                <p class="su_rec2-subtitle">根据本件作品的分类与朝代为你挑选</p>
+                <div id="su_rec2Grid" class="su_rec2-grid">
+                    <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_rec2-thumb su_shimmer"></span>
+                        <span class="su_rec2-line su_shimmer"></span>
+                        <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                    </a>
+                    <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_rec2-thumb su_shimmer"></span>
+                        <span class="su_rec2-line su_shimmer"></span>
+                        <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                    </a>
+                    <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_rec2-thumb su_shimmer"></span>
+                        <span class="su_rec2-line su_shimmer"></span>
+                        <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                    </a>
+                    <a class="su_rec2-card su_rec2-card--skeleton" aria-hidden="true" tabindex="-1">
+                        <span class="su_rec2-thumb su_shimmer"></span>
+                        <span class="su_rec2-line su_shimmer"></span>
+                        <span class="su_rec2-line su_rec2-line--short su_shimmer"></span>
+                    </a>
+                </div>
+                <p id="su_rec2Hint" class="su_rec2-hint" hidden></p>
+            </section>
 
             <section class="su_related" aria-label="相关推荐">
                 <div class="su_related-head">

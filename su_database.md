@@ -1214,3 +1214,237 @@ Deno.serve(async (req: Request) => {
 - 参数校验通过：空数组返回 400 `缺少对话内容`
 - CORS/405/上游 502 分支由部署代码保证（本次未触发错误 key 测试，按要求跳过）
 - 测试后临时载荷文件已删除，未改动其他项目文件
+
+## 19. 阶段5增补二期 su-ai-chat 检索增强（2026-12-07）
+
+> 执行方式：supabase MCP `get_edge_function` 取回线上源码，在其基础上最小改动后用 `deploy_edge_function` 部署（`verify_jwt: true` 不变）。函数内通过 PostgREST REST 调用（`https://zeeaklvrdsqhkgxznkzg.supabase.co/rest/v1/`，`apikey` 与 `Authorization: Bearer` 均用 publishable key，已脱敏）检索馆内数据库，密钥仅存于服务端。
+
+### 19.1 函数信息与改动说明
+
+- 函数：`su-ai-chat`（ID `66dc5fff-a9c4-49ad-b342-8c977ff13605`），版本 3，状态 ACTIVE，`verify_jwt: true`
+- 访问 URL：`https://zeeaklvrdsqhkgxznkzg.supabase.co/functions/v1/su-ai-chat`
+- 部署返回 sha256：`55d0d3b4d271d159a08f2bd9a2dd6bb4a536f03de8dc81ea53e50e53fd98c0fa`
+- 保留原有框架不变：CORS（OPTIONS→200、非 POST→405）、su_messages 校验（非空数组 / user 至少 1 条否则 400）、最近 8 条与单条 500 字符截断、上游失败 502、空回复 502、异常 500、硅基流动 model `deepseek-ai/DeepSeek-V4-Flash`（temperature 0.6，max_tokens 300）
+- 改动点：
+  1. 新增 `su_search_db` 检索：取 su_messages 最后一条 user 消息做问题，先去标点、按长词组优先剥离常见疑问词得到检索词；检索 `su_works`（`or=(su_title.ilike.*q*,su_author.ilike.*q*,su_dynasty.ilike.*q*)&select=su_id,su_title,su_dynasty,su_author,su_collection&limit=5`）与 `su_news`（`or=(su_title.ilike.*q*,su_summary.ilike.*q*)&select=su_id,su_title,su_category&limit=5`）；第一轮完全无命中时退化为两字词组兜底再查一轮；任一表检索失败仅 `console.error` 不阻塞对话
+  2. 修正过程记录：v2 曾把 `or=` 前缀重复包进 encodeURIComponent 值，PostgREST 返回 PGRST100 `unexpected "o" expecting "("`（检索全空但接口仍 200）；v3 改为只编码括号树 `?or=` + `encodeURIComponent('(...)')` 后命中正常
+  3. 命中条目拼成上下文段「以下是馆内数据库检索到的相关资料，回答时可引用：【作品】(su_id=1)《千里江山图》北宋·王希孟，藏于故宫博物院；……。若无命中则不要假装查到资料。」，作为 system 之后第二条 user 消息注入（无命中则不注入）
+  4. system prompt 追加：「回答结尾不要输出来源列表（来源由系统单独返回给前端展示）。若使用了检索资料，请在回答中自然提及作品/资讯名称。」
+  5. 成功返回 data 由 `{su_reply}` 改为 `{su_reply, su_sources}`；`su_sources` 元素 `{su_table:'su_works'|'su_news', su_id, su_title, su_dynasty_or_category}`（works 取朝代、news 取分类），无命中给空数组 `[]`
+
+### 19.2 源码全文（index.ts，key 已脱敏）
+
+```ts
+// 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-07 | 大模型：GLM-5.3-Flash
+// Edge Function：su-ai-chat —— 中华珍宝馆在线 AI 客服“小珍”（多轮对话 + 馆内数据库检索增强，服务端代理硅基流动 API，密钥仅存于服务端）
+
+const su_cors_headers = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+function su_json(su_status: number, su_code: number, su_message: string, su_data?: unknown) {
+  const su_payload: Record<string, unknown> = { code: su_code, message: su_message };
+  if (su_data !== undefined) su_payload.data = su_data;
+  return new Response(JSON.stringify(su_payload), {
+    status: su_status,
+    headers: { ...su_cors_headers, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
+const su_api_url = 'https://api.siliconflow.cn/v1/chat/completions';
+const su_api_key = Deno.env.get('SU_SILICONFLOW_KEY') ?? 'sk-hrii****（已脱敏）';
+const su_model = 'deepseek-ai/DeepSeek-V4-Flash';
+
+// 馆内数据库（PostgREST）检索配置
+const su_rest_url = 'https://zeeaklvrdsqhkgxznkzg.supabase.co/rest/v1/';
+const su_publishable_key = 'sb_publishable_gvxI****（已脱敏）';
+
+const su_system_prompt = '你是中华珍宝馆的在线 AI 客服“小珍”。用简洁友好的中文回答参观者关于本馆的问题：馆内藏有中国书画珍品（珍宝列表、作品详情页有 AI 赏画导览）、发布馆内资讯、支持账号注册登录与收藏。网址站内导航：首页 treasure、珍宝列表 gallery、资讯 news、搜索 search、登录 login、个人中心 profile。回答 120 字以内；不确定的信息如实说明，不要编造展览时间等事实。回答结尾不要输出来源列表（来源由系统单独返回给前端展示）。若使用了检索资料，请在回答中自然提及作品/资讯名称。';
+
+// 从问题中提取检索词：先去标点，再去常见疑问词（长词组优先）
+function su_extract_terms(su_q: string): string[] {
+  let su_text = su_q.replace(/[，。？！?!.,、：:；;（）()「」『』《》"'*^%\\]/g, ' ').trim().slice(0, 50);
+  const su_stop = ['请问', '麻烦', '帮我', '告诉我', '想知道', '是谁画的', '是谁', '画的', '怎么样', '怎样', '如何', '为什么', '什么', '最近', '有没有', '哪些', '哪个', '介绍一下', '介绍', '一下', '谢谢', '关于', '相关', '信息', '资料', '情况', '吗', '呢', '啊', '吧', '了', '的', '有', '是', '我', '你', '他', '她', '它', '们', '馆', '想', '要', '看', '说', '讲', '都', '在', '这', '那'];
+  for (const su_w of su_stop) su_text = su_text.split(su_w).join(' ');
+  const su_terms: string[] = [];
+  for (const su_p of su_text.split(/\s+/)) {
+    if (su_p.length >= 2 && !su_terms.includes(su_p)) su_terms.push(su_p);
+  }
+  return su_terms.slice(0, 4);
+}
+
+// 馆内数据库检索：按最后一条 user 消息检索 su_works / su_news；任一失败不阻塞对话
+async function su_search_db(su_q: string) {
+  const su_sources: Array<Record<string, unknown>> = [];
+  const su_ctx_items: string[] = [];
+  const su_seen = new Set<string>();
+
+  const su_primary = su_extract_terms(su_q);
+  if (!su_primary.length) return { su_sources, su_context: '' };
+
+  const su_rest_headers = {
+    'apikey': su_publishable_key,
+    'Authorization': 'Bearer ' + su_publishable_key,
+  };
+
+  // 单表检索（or= 的值只放括号树，避免重复前缀导致 PGRST100 解析错误）
+  const su_run_query = async (su_table: string, su_fields: string[], su_terms: string[]) => {
+    try {
+      const su_patterns: string[] = [];
+      for (const su_t of su_terms) {
+        for (const su_f of su_fields) su_patterns.push(su_f + '.ilike.*' + su_t + '*');
+      }
+      const su_select = su_table === 'su_works' ? 'su_id,su_title,su_dynasty,su_author,su_collection' : 'su_id,su_title,su_category';
+      const su_resp = await fetch(
+        su_rest_url + su_table + '?or=' + encodeURIComponent('(' + su_patterns.join(',') + ')') +
+        '&select=' + encodeURIComponent(su_select) + '&limit=5',
+        { headers: su_rest_headers },
+      );
+      if (!su_resp.ok) {
+        console.error(su_table + ' 检索失败:', su_resp.status);
+        return null;
+      }
+      return await su_resp.json() as Array<Record<string, unknown>>;
+    } catch (su_err) {
+      console.error(su_table + ' 检索异常:', su_err);
+      return null;
+    }
+  };
+
+  const su_add_rows = (su_table: string, su_rows: Array<Record<string, unknown>>) => {
+    for (const su_row of su_rows) {
+      const su_key = su_table + ':' + String(su_row.su_id);
+      if (su_seen.has(su_key)) continue;
+      su_seen.add(su_key);
+      if (su_table === 'su_works') {
+        su_sources.push({ su_table: 'su_works', su_id: su_row.su_id, su_title: su_row.su_title, su_dynasty_or_category: su_row.su_dynasty });
+        su_ctx_items.push('【作品】(su_id=' + String(su_row.su_id) + ')《' + String(su_row.su_title) + '》' + String(su_row.su_dynasty) + '·' + String(su_row.su_author) + '，藏于' + String(su_row.su_collection));
+      } else {
+        su_sources.push({ su_table: 'su_news', su_id: su_row.su_id, su_title: su_row.su_title, su_dynasty_or_category: su_row.su_category });
+        su_ctx_items.push('【资讯】(su_id=' + String(su_row.su_id) + ')《' + String(su_row.su_title) + '》（' + String(su_row.su_category) + '）');
+      }
+    }
+  };
+
+  // 第一轮：完整检索词
+  const su_works_rows = await su_run_query('su_works', ['su_title', 'su_author', 'su_dynasty'], su_primary);
+  const su_news_rows = await su_run_query('su_news', ['su_title', 'su_summary'], su_primary);
+  if (su_works_rows) su_add_rows('su_works', su_works_rows);
+  if (su_news_rows) su_add_rows('su_news', su_news_rows);
+
+  // 第二轮兜底：两字词组（仅当第一轮完全无命中）
+  if (!su_sources.length) {
+    const su_joined = su_primary.join('');
+    const su_grams: string[] = [];
+    for (let i = 0; i + 2 <= su_joined.length && su_grams.length < 6; i++) {
+      const su_g = su_joined.slice(i, i + 2);
+      if (!su_grams.includes(su_g)) su_grams.push(su_g);
+    }
+    if (su_grams.length) {
+      const su_g_works = await su_run_query('su_works', ['su_title', 'su_author', 'su_dynasty'], su_grams);
+      const su_g_news = await su_run_query('su_news', ['su_title', 'su_summary'], su_grams);
+      if (su_g_works) su_add_rows('su_works', su_g_works);
+      if (su_g_news) su_add_rows('su_news', su_g_news);
+    }
+  }
+
+  const su_context = su_ctx_items.length ? su_ctx_items.join('；') + '。' : '';
+  return { su_sources, su_context };
+}
+
+Deno.serve(async (req: Request) => {
+  // CORS 预检
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { status: 200, headers: su_cors_headers });
+  }
+  if (req.method !== 'POST') {
+    return su_json(405, 405, '仅支持 POST 请求');
+  }
+
+  try {
+    const su_body = await req.json().catch(() => null);
+    const su_raw = su_body?.su_messages;
+
+    // su_messages 必须是非空数组
+    if (!Array.isArray(su_raw) || su_raw.length === 0) {
+      return su_json(400, 400, '缺少对话内容');
+    }
+
+    // 最多取最近 8 条；每条内容截断到 500 字符
+    const su_recent = su_raw.slice(-8).map((m: Record<string, unknown>) => ({
+      su_role: String(m?.su_role ?? ''),
+      su_content: String(m?.su_content ?? '').slice(0, 500),
+    }));
+
+    // user 条数至少 1
+    if (su_recent.filter((m) => m.su_role === 'user').length < 1) {
+      return su_json(400, 400, '缺少对话内容');
+    }
+
+    // 取最后一条 user 消息做检索问题；检索失败不阻塞（su_search_db 内部已 catch）
+    const su_last_user = [...su_recent].reverse().find((m) => m.su_role === 'user');
+    const su_hit = await su_search_db(su_last_user ? su_last_user.su_content : '');
+
+    const su_upstream_messages: Array<{ role: string; content: string }> = [
+      { role: 'system', content: su_system_prompt },
+    ];
+    // 命中条目拼成上下文段，作为 system 之后第二条 user 消息注入
+    if (su_hit.su_context) {
+      su_upstream_messages.push({
+        role: 'user',
+        content: '以下是馆内数据库检索到的相关资料，回答时可引用：' + su_hit.su_context + '若无命中则不要假装查到资料。',
+      });
+    }
+    su_upstream_messages.push(...su_recent.map((m) => ({ role: m.su_role, content: m.su_content })));
+
+    const su_resp = await fetch(su_api_url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + su_api_key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: su_model,
+        messages: su_upstream_messages,
+        temperature: 0.6,
+        max_tokens: 300,
+      }),
+    });
+
+    if (!su_resp.ok) {
+      console.error('siliconflow http', su_resp.status, await su_resp.text());
+      return su_json(502, 502, 'AI 服务调用失败（' + su_resp.status + '）');
+    }
+
+    const su_data = await su_resp.json();
+    const su_reply: string = String(su_data?.choices?.[0]?.message?.content ?? '').trim();
+    if (!su_reply) {
+      console.error('siliconflow empty reply');
+      return su_json(502, 502, 'AI 服务调用失败（500）');
+    }
+
+    console.log('su-ai-chat ok:', su_reply.length, 'chars,', su_hit.su_sources.length, 'sources');
+    return su_json(200, 0, 'ok', { su_reply, su_sources: su_hit.su_sources });
+  } catch (su_err) {
+    console.error('su-ai-chat error:', su_err);
+    return su_json(500, 500, '服务器内部错误');
+  }
+});
+```
+
+### 19.3 curl 测试记录
+
+> 载荷均以 `[IO.File]::WriteAllText` + `UTF8Encoding($false)` 写临时文件后 `--data-binary` 引用（避免中文变问号）；鉴权用 publishable key（`sb_publishable_gvxI****（脱敏）`）同时放 `apikey` 与 `Authorization: Bearer` 头。
+
+1. 「千里江山图是谁画的？」→ HTTP 200 `{code:0,message:'ok',data:{su_reply:'《千里江山图》由北宋画家王希孟所绘，现藏于故宫博物院。您可以在“珍宝列表”中查看这件作品，其详情页还提供AI赏画导览，欢迎体验。',su_sources:[{su_table:'su_works',su_id:1,su_title:'千里江山图',su_dynasty_or_category:'北宋'},{su_table:'su_works',su_id:21,su_title:'千里江山图·青绿中段摹本',su_dynasty_or_category:'北宋'},{su_table:'su_works',su_id:33,su_title:'千里江山图·卷尾段摹本',su_dynasty_or_category:'北宋'}]}}` —— su_reply 非空、结尾未列来源清单，su_sources 含 su_works 命中 su_title=千里江山图 ✓
+2. 「最近有什么展览资讯？」→ HTTP 200 code 0，su_reply 自然提及《「宋画小品特展」本周日在临展厅开幕》《「画中楼阁」建筑题材绘画专题展开展》，su_sources 含 2 条 su_news（su_id 1、10，su_dynasty_or_category='展览'）✓
+3. 「今天天气怎么样」→ HTTP 200 `{code:0,message:'ok',data:{su_reply:'您好，我是中华珍宝馆的AI客服小珍，主要负责馆内事务，无法查询实时天气哦～……',su_sources:[]}}` —— 通用回答不编造资料，sources 为空数组 ✓（首次请求遇 curl SSL 瞬时错误 exit 35，重试即恢复，函数本身正常）
+
+### 19.4 测试结论
+
+- 三项测试全部通过：作品问题命中 su_works（含 su_id=1 千里江山图）、资讯关键词命中 su_news、通用问题 su_sources 为空且如实回答
+- 返回契约最终形态：成功 200 `{code:0,message:'ok',data:{su_reply:string, su_sources:Array<{su_table:'su_works'|'su_news', su_id:number, su_title:string, su_dynasty_or_category:string}>}}`；错误分支 400/405/502/500 与 CORS 行为保持不变
+- 检索增强对长问句生效依赖检索词提取 + 两字词组兜底（整句 ilike 无法命中标题子串）；检索失败静默降级为普通对话
+- 测试后临时载荷文件已删除，未改动其他项目文件

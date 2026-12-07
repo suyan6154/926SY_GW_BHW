@@ -97,6 +97,32 @@
   color: var(--su_accent-two, #70452f);
 }
 
+/* 头部按钮组：放大与关闭并排 */
+.su_ai_actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.su_ai_expand {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--su_ink-dim, #6b6b6b);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.su_ai_expand:hover {
+  background: rgba(182, 154, 112, 0.14);
+  color: var(--su_accent-two, #70452f);
+}
+
 /* ============ 消息区 ============ */
 .su_ai_msgs {
   flex: 1;
@@ -168,6 +194,44 @@
   }
 }
 
+/* ============ 回复来源区（仅当轮气泡内） ============ */
+.su_ai_sources {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--su_line, #e5e5e5);
+}
+
+.su_ai_sources_title {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--su_ink-dim, #6b6b6b);
+}
+
+.su_ai_sources_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.su_ai_source_chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--su_line, #e5e5e5);
+  border-radius: 999px;
+  background: var(--su_card-bg, #fff);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--su_accent-two, #70452f);
+  text-decoration: none;
+  word-break: break-all;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.su_ai_source_chip:hover {
+  border-color: var(--su_accent, #b69a70);
+  background: rgba(182, 154, 112, 0.1);
+}
+
 /* ============ 底部输入区 ============ */
 .su_ai_foot {
   display: flex;
@@ -215,6 +279,37 @@
 .su_ai_send:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* ============ 全屏对话模式 ============ */
+.su_ai_panel.su_ai_chat--fullscreen {
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100vw - 24px);
+  height: calc(100vh - 24px);
+  max-width: 960px;
+  max-height: 100vh;
+  border-radius: 8px;
+}
+
+.su_ai_panel.su_ai_chat--fullscreen .su_ai_msgs {
+  padding: 20px 24px;
+}
+
+.su_ai_panel.su_ai_chat--fullscreen .su_ai_bubble {
+  max-width: 60%;
+  font-size: 15px;
+}
+
+.su_ai_panel.su_ai_chat--fullscreen .su_ai_foot {
+  justify-content: center;
+}
+
+.su_ai_panel.su_ai_chat--fullscreen .su_ai_input {
+  max-width: 720px;
 }
 
 /* ============ 移动端 ============ */
