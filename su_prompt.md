@@ -184,6 +184,6 @@ treasure.html 是静态还原门面没有数据功能，gallery.html 承担真�
 
 阶段 5 增补三期：1) art-detail 详情页布局再调整——作品简介与创作背景收进详情主卡片右信息栏内部（小节形式），智能推荐区块移入主卡片底部通栏区域（分隔线+换一批+4 卡），AI 脚本依赖 DOM id 全部保留；2) news-detail 资讯详情页新增 AI 资讯解读区块——按钮构造解读问题调用 su-ai-chat（复用检索增强），展示回复正文与数据来源 chips（作品跳详情、资讯跳资讯详情），新建 su_ai_news.js，样式追加 su_news_detail.css。
 
-## 2026-12-08 | 模型：GLM-5.3-Flash
+## 2026-12-07 20:25:00 | 模型：GLM-5.3-Flash
 
-调整 frontend/art-detail.html 布局：把"作品简介""创作背景""智能推荐"收进详情主卡片内部（只准改 art-detail.html 与 css/su_art_detail.css）。硬约束：保留全部 DOM id/结构依赖（#su_infoTitle、#su_metaAuthor、#su_tagDynasty/#su_tagCategory 含 span、AI 导览区块 su_ai-guide 含按钮/状态/结果区、#su_rec2 与 #su_rec2Hint、收藏按钮、放大镜 canvas 及 JS 引用 class su_stage--zooming、su_fav-button--active、.su_stage-hint span 等）；不改任何 JS 文件、不改 treasure.html；换一批按钮 id/class 不变；功能全部保留（收藏、放大镜、AI 导览、智能推荐、相关推荐、客服）。目标结构：article 主卡片上部两栏（左=封面舞台可 sticky top 96px；右=信息栏自上而下：标题→标签胶囊→作者/尺寸/馆藏/浏览量轻量列表→收藏按钮→分隔线→作品简介小节→创作背景小节→分隔线→AI 赏画导览内嵌面板；正文 14px/行高 1.8/颜色 #666，小节标题 15px，长文不溢出）；主卡片底部通栏（跨两栏）：上方细分隔线+智能推荐标题（金棕竖条风格）+说明+换一批按钮（描边胶囊右对齐）+4 卡 grid（沿用 su_rec2 样式）；删除原 su_text-cards 两卡（内容并入右栏）；相关推荐保持主卡片外独立区块不变；响应式 ≤900px 右栏内容回落单栏、推荐通栏维持 2/1 列断点；css 引用版本参数升 ?v=20261208b。
+AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+SERVICE_ROLE_KEY 按 cleaned 关键词检索 su_works（标题/朝代/作者 ilike）与 su_news（标题/摘要 ilike），统计类问题调 su_fn_stats，检索结果注入 system prompt 并要求模型只用检索数据、正文不输出来源；响应新增 data.su_sources（来源数组，含页面跳转与条目说明），前端渲染为气泡下方可点击的数据来源标签行。2) 客服面板头部新增全屏放大按钮（⛶/还原切换，ESC 退出全屏），全屏模式 inset 全屏、消息区弹性拉伸。

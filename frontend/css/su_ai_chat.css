@@ -50,6 +50,18 @@
   display: flex;
 }
 
+/* 全屏放大态：铺满视口，消息区拉伸、输入区贴底（面板本身为 flex 纵向布局） */
+.su_ai_panel.su_ai_panel--max {
+  inset: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 /* ============ 头部（金棕细条 + 标题 + 关闭） ============ */
 .su_ai_head {
   position: relative;
@@ -97,28 +109,29 @@
   color: var(--su_accent-two, #70452f);
 }
 
-/* 头部按钮组：放大与关闭并排 */
-.su_ai_actions {
+/* 头部按钮组：放大 + 关闭 */
+.su_ai_btns {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.su_ai_expand {
+.su_ai_max {
   width: 26px;
   height: 26px;
   padding: 0;
   border: none;
   border-radius: 6px;
   background: transparent;
-  font-size: 15px;
-  line-height: 1;
   color: var(--su_ink-dim, #6b6b6b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.su_ai_expand:hover {
+.su_ai_max:hover {
   background: rgba(182, 154, 112, 0.14);
   color: var(--su_accent-two, #70452f);
 }
@@ -157,6 +170,34 @@
   color: #fff;
 }
 
+/* 数据来源行：assistant 回复气泡下方 */
+.su_ai_source {
+  align-self: flex-start;
+  max-width: 88%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8a6d4b;
+}
+
+.su_ai_source_link {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(182, 154, 112, 0.08);
+  color: #8a6d4b;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.su_ai_source_link:hover {
+  background: rgba(182, 154, 112, 0.2);
+  color: var(--su_accent-two, #70452f);
+  text-decoration: underline;
+}
+
 /* 三点加载气泡 */
 .su_ai_dots {
   display: inline-flex;
@@ -192,44 +233,6 @@
     transform: translateY(-4px);
     opacity: 1;
   }
-}
-
-/* ============ 回复来源区（仅当轮气泡内） ============ */
-.su_ai_sources {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--su_line, #e5e5e5);
-}
-
-.su_ai_sources_title {
-  margin-bottom: 6px;
-  font-size: 12px;
-  color: var(--su_ink-dim, #6b6b6b);
-}
-
-.su_ai_sources_list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.su_ai_source_chip {
-  display: inline-block;
-  padding: 3px 10px;
-  border: 1px solid var(--su_line, #e5e5e5);
-  border-radius: 999px;
-  background: var(--su_card-bg, #fff);
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--su_accent-two, #70452f);
-  text-decoration: none;
-  word-break: break-all;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.su_ai_source_chip:hover {
-  border-color: var(--su_accent, #b69a70);
-  background: rgba(182, 154, 112, 0.1);
 }
 
 /* ============ 底部输入区 ============ */
@@ -279,37 +282,6 @@
 .su_ai_send:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-/* ============ 全屏对话模式 ============ */
-.su_ai_panel.su_ai_chat--fullscreen {
-  right: auto;
-  bottom: auto;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: calc(100vw - 24px);
-  height: calc(100vh - 24px);
-  max-width: 960px;
-  max-height: 100vh;
-  border-radius: 8px;
-}
-
-.su_ai_panel.su_ai_chat--fullscreen .su_ai_msgs {
-  padding: 20px 24px;
-}
-
-.su_ai_panel.su_ai_chat--fullscreen .su_ai_bubble {
-  max-width: 60%;
-  font-size: 15px;
-}
-
-.su_ai_panel.su_ai_chat--fullscreen .su_ai_foot {
-  justify-content: center;
-}
-
-.su_ai_panel.su_ai_chat--fullscreen .su_ai_input {
-  max-width: 720px;
 }
 
 /* ============ 移动端 ============ */

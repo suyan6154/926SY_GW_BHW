@@ -26,10 +26,19 @@
   var su_error_text = '小珍暂时走神了，请稍后再问';
   var su_history_max = 8; // su_history 最多保留并随请求发送的条数
 
+  /* 放大/还原按钮的内联 SVG（描边风格，与面板细线条视觉协调） */
+  var su_svg_max =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/>' +
+    '</svg>';
+  var su_svg_restore =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>' +
+    '</svg>';
+
   var su_history = []; // { su_role: 'user'|'assistant', su_content: '...' }
   var su_sending = false;
   var su_welcome_shown = false;
-  var su_fullscreen = false;
 
   var su_el_ball = null;
   var su_el_panel = null;
@@ -37,7 +46,7 @@
   var su_el_input = null;
   var su_el_send = null;
   var su_el_close = null;
-  var su_el_expand = null;
+  var su_el_max = null;
 
   /* ============ DOM 构建 ============ */
   function su_buildDom() {
@@ -60,23 +69,26 @@
     var su_title = document.createElement('div');
     su_title.className = 'su_ai_title';
     su_title.textContent = '小珍 · AI 客服';
-    su_el_expand = document.createElement('button');
-    su_el_expand.type = 'button';
-    su_el_expand.className = 'su_ai_expand';
-    su_el_expand.textContent = '⛶';
-    su_el_expand.title = '全屏';
-    su_el_expand.setAttribute('aria-label', 'su_expandChat');
+    var su_btns = document.createElement('div');
+    su_btns.className = 'su_ai_btns';
+
+    // 放大/还原切换按钮（关闭× 左侧）
+    su_el_max = document.createElement('button');
+    su_el_max.type = 'button';
+    su_el_max.className = 'su_ai_max';
+    su_el_max.innerHTML = su_svg_max;
+    su_el_max.setAttribute('aria-label', '放大对话');
+
     su_el_close = document.createElement('button');
     su_el_close.type = 'button';
     su_el_close.className = 'su_ai_close';
     su_el_close.textContent = '×';
     su_el_close.setAttribute('aria-label', '关闭客服面板');
-    var su_actions = document.createElement('div');
-    su_actions.className = 'su_ai_actions';
-    su_actions.appendChild(su_el_expand);
-    su_actions.appendChild(su_el_close);
+
+    su_btns.appendChild(su_el_max);
+    su_btns.appendChild(su_el_close);
     su_head.appendChild(su_title);
-    su_head.appendChild(su_actions);
+    su_head.appendChild(su_btns);
 
     su_el_msgs = document.createElement('div');
     su_el_msgs.className = 'su_ai_msgs';
@@ -108,9 +120,9 @@
     su_el_close.addEventListener('click', function () {
       su_el_panel.classList.remove('su_ai_open');
     });
-    su_el_expand.addEventListener('click', su_toggleFullscreen);
+    su_el_max.addEventListener('click', su_toggleMax);
     document.addEventListener('keydown', function (su_evt) {
-      if (su_evt.key === 'Escape' && su_fullscreen) su_setFullscreen(false);
+      if (su_evt.key === 'Escape') su_exitMax(); // ESC 仅退出全屏，不关闭面板
     });
     su_el_send.addEventListener('click', su_send);
     su_el_input.addEventListener('keydown', function (su_evt) {
@@ -124,19 +136,6 @@
       su_showWelcome();
       su_scrollBottom();
     }
-  }
-
-  /* ============ 全屏切换 ============ */
-  function su_setFullscreen(su_on) {
-    su_fullscreen = !!su_on;
-    su_el_panel.classList.toggle('su_ai_chat--fullscreen', su_fullscreen);
-    su_el_expand.textContent = su_fullscreen ? '⧉' : '⛶';
-    su_el_expand.title = su_fullscreen ? '还原' : '全屏';
-    su_el_expand.setAttribute('aria-label', su_fullscreen ? 'su_restoreChat' : 'su_expandChat');
-  }
-
-  function su_toggleFullscreen() {
-    su_setFullscreen(!su_fullscreen);
   }
 
   function su_showWelcome() {
@@ -155,35 +154,6 @@
     return su_bubble;
   }
 
-  /* ============ 来源渲染：只在当轮气泡内，不进入对话历史 ============ */
-  function su_renderSources(su_bubble, su_sources) {
-    if (!su_sources || !su_sources.length) return;
-    var su_box = document.createElement('div');
-    su_box.className = 'su_ai_sources';
-
-    var su_title = document.createElement('div');
-    su_title.className = 'su_ai_sources_title';
-    su_title.textContent = '📚 数据来源';
-    su_box.appendChild(su_title);
-
-    var su_list = document.createElement('div');
-    su_list.className = 'su_ai_sources_list';
-
-    su_sources.forEach(function (su_src) {
-      if (!su_src) return;
-      var su_is_news = su_src.su_table === 'su_news';
-      var su_chip = document.createElement('a');
-      su_chip.className = 'su_ai_source_chip';
-      su_chip.target = '_self';
-      su_chip.href = (su_is_news ? 'news-detail.html' : 'art-detail.html') + '?id=' + encodeURIComponent(su_src.su_id);
-      su_chip.textContent = '《' + (su_src.su_title || '未知') + '》· ' + (su_is_news ? 'su_news' : 'su_works');
-      su_list.appendChild(su_chip);
-    });
-
-    su_box.appendChild(su_list);
-    su_bubble.appendChild(su_box);
-  }
-
   function su_appendLoading() {
     var su_bubble = document.createElement('div');
     su_bubble.className = 'su_ai_bubble su_ai_bubble_bot';
@@ -200,6 +170,39 @@
 
   function su_scrollBottom() {
     if (su_el_msgs) su_el_msgs.scrollTop = su_el_msgs.scrollHeight;
+  }
+
+  /* ============ 全屏放大 / 还原 ============ */
+  function su_toggleMax() {
+    var su_is_max = su_el_panel.classList.toggle('su_ai_panel--max');
+    su_el_max.innerHTML = su_is_max ? su_svg_restore : su_svg_max;
+    su_el_max.setAttribute('aria-label', su_is_max ? '还原对话' : '放大对话');
+    su_scrollBottom();
+  }
+
+  function su_exitMax() {
+    if (!su_el_panel.classList.contains('su_ai_panel--max')) return;
+    su_toggleMax();
+  }
+
+  /* ============ 数据来源行（仅 assistant 回复、su_sources 非空时） ============ */
+  function su_appendSources(su_bubble, su_sources) {
+    if (!Array.isArray(su_sources) || su_sources.length === 0) return; // 契约未生效或无来源，静默跳过
+    var su_row = document.createElement('div');
+    su_row.className = 'su_ai_source';
+    su_row.appendChild(document.createTextNode('🔎 数据来源：'));
+    su_sources.forEach(function (su_src) {
+      if (!su_src || !su_src.su_page) return;
+      var su_link = document.createElement('a');
+      su_link.className = 'su_ai_source_link';
+      su_link.href = su_src.su_page; // 同窗口跳转
+      su_link.textContent = su_src.su_label || su_src.su_page;
+      su_row.appendChild(su_link);
+    });
+    if (su_row.childNodes.length > 1) {
+      if (su_bubble.nextSibling) su_el_msgs.insertBefore(su_row, su_bubble.nextSibling);
+      else su_el_msgs.appendChild(su_row);
+    }
   }
 
   /* ============ 发送与接口调用 ============ */
@@ -228,10 +231,10 @@
         var su_data = su_res && su_res.data;
         if (su_data && su_data.code === 0 && su_data.data && su_data.data.su_reply) {
           var su_reply = su_data.data.su_reply;
-          var su_sources = su_data?.data?.su_sources || null; // 旧版响应无 su_sources 时不渲染来源
-          su_history.push({ su_role: 'assistant', su_content: su_reply });
+          var su_sources = su_data.data.su_sources; // 契约未生效时为 undefined
+          su_history.push({ su_role: 'assistant', su_content: su_reply }); // 来源不进历史
           su_loading.textContent = su_reply;
-          if (su_sources && su_sources.length) su_renderSources(su_loading, su_sources);
+          su_appendSources(su_loading, su_sources);
         } else {
           console.error(su_logTag + ' 接口返回异常：', su_res);
           su_loading.textContent = su_error_text;
