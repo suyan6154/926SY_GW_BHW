@@ -86,3 +86,7 @@
 ## 2026-12-07 14:10:00 | 模型：GLM-5.3-Flash
 
 先提交一次 git（规划文档），然后按 tasks.md 阶段 2 推进实际开发：Supabase 建 5 个实体表（su_works / su_categories / su_news / su_users / su_favorites），每表 20 条有意义模拟数据，SQL 按执行顺序追加 su_database.md，接口逐个测试。
+
+## 2026-12-07 14:05:00 | 模型：GLM-5.3-Flash
+
+先提交一次 git（规划文档），然后开始实际开发，按照 tasks.md 阶段 2 推进：Supabase 建表（su_works / su_categories / su_news / su_users / su_favorites），每表 20 条有意义模拟数据，建表与插入 SQL 按执行顺序追加到 su_database.md。
