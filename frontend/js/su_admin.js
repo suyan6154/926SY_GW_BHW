@@ -3,8 +3,9 @@
 'use strict';
 
 /**
- * 后台管理：鉴权拦截 + 仪表盘（su_fn_stats / ECharts）+ 作品/分类/资讯增删改查
+ * 后台管理：鉴权拦截 + 仪表盘（su_fn_stats / ECharts）+ 作品/分类/资讯/用户增删改查
  * 列表查询走 supabase-js 直查（anon 可读），写操作统一走 RPC su_fn_admin_save
+ * 用户表 anon 不可读：用户列表走专用 RPC su_fn_admin_list_users（p_user_id/p_token 鉴权）
  */
 (function su_initAdminPage() {
   const su_PAGE_SIZE = 8;
@@ -95,6 +96,12 @@
   function su_formatDateTime(su_val) {
     if (!su_val) return '—';
     return String(su_val).replace('T', ' ').slice(0, 16);
+  }
+
+  /** 时间格式化为 YYYY-MM-DD */
+  function su_formatDate(su_val) {
+    if (!su_val) return '—';
+    return String(su_val).replace('T', ' ').slice(0, 10);
   }
 
   /** 清理搜索关键词中会破坏 .or() 过滤语法的字符 */
@@ -212,6 +219,69 @@
         { su_name: 'su_author', su_label: '作者 / 来源', su_type: 'text', su_placeholder: '请输入作者或来源' },
         { su_name: 'su_cover_image', su_label: '封面地址', su_type: 'text', su_placeholder: 'images/xxx.jpg 或 https://…' },
         { su_name: 'su_is_top', su_label: '置顶显示', su_type: 'checkbox' }
+      ]
+    },
+    users: {
+      su_noun: '用户',
+      su_label: '用户管理',
+      su_addText: '新增用户',
+      su_searchPlaceholder: '搜索用户名或邮箱',
+      su_head: ['ID', '用户名', '邮箱', '头像', '注册时间', '操作'],
+      // 用户表 anon 不可读：列表走专用 RPC，p_page 由 offset 换算（1 起）
+      su_buildQuery(su_kw, su_from) {
+        const su_page = Math.floor(su_from / su_PAGE_SIZE) + 1;
+        return su_client.rpc('su_fn_admin_list_users', {
+          p_user_id: su_loginInfo.su_id,
+          p_token: su_loginInfo.su_token,
+          p_kw: String(su_kw || ''),
+          p_page: su_page,
+          p_size: su_PAGE_SIZE
+        }).then(function (su_res) {
+          if (su_res.error) {
+            console.error('[su_admin] 用户列表查询异常：', su_res.error);
+            return { error: su_res.error, data: null, count: 0 };
+          }
+          console.log('[su_admin] 用户管理 列表返回：', su_res.data);
+          const su_result = su_res.data;
+          if (!su_result || su_result.code !== 0 || !su_result.data) {
+            if (su_result && su_result.code === 401) {
+              su_handleAuthExpired();
+            }
+            console.error('[su_admin] 用户列表接口返回异常：', su_result);
+            return {
+              error: { message: (su_result && su_result.message) || '用户列表加载失败' },
+              data: null,
+              count: 0
+            };
+          }
+          return {
+            error: null,
+            data: su_result.data.su_list || [],
+            count: su_result.data.su_total == null ? 0 : su_result.data.su_total
+          };
+        }).catch(function (su_err) {
+          console.error('[su_admin] 用户列表请求发生异常：', su_err);
+          return { error: su_err, data: null, count: 0 };
+        });
+      },
+      su_cells(su_item) {
+        return [
+          su_escape(su_item.su_id),
+          su_escape(su_item.su_username || '—'),
+          su_item.su_email ? su_escape(su_item.su_email) : '<span class="su_cell-dim">—</span>',
+          su_item.su_avatar
+            ? '<img class="su_cell-avatar" src="' + su_escape(su_item.su_avatar) + '" alt="头像">'
+            : '<span class="su_cell-avatar su_cell-avatar--empty">'
+              + su_escape(String(su_item.su_username || '?').slice(0, 1).toUpperCase())
+              + '</span>',
+          su_escape(su_formatDate(su_item.su_created_at))
+        ];
+      },
+      su_formFields: [
+        { su_name: 'su_username', su_label: '用户名', su_type: 'text', su_required: true, su_placeholder: '请输入用户名' },
+        { su_name: 'su_email', su_label: '邮箱（可空）', su_type: 'text', su_email: true, su_placeholder: '可空，填写需包含 @' },
+        { su_name: 'su_avatar', su_label: '头像地址（可空）', su_type: 'text', su_placeholder: '可空，如 images/xxx.jpg' },
+        { su_name: 'su_password', su_label: '密码', su_type: 'password', su_placeholder: '新增留空默认 su123456；编辑留空表示不修改' }
       ]
     }
   };
@@ -658,6 +728,8 @@
       const su_value = String(su_input.value || '').trim();
       if (su_f.su_required && !su_value) {
         su_msg = (su_f.su_type === 'select' ? '请选择' : '请输入') + su_f.su_label.replace(/（.*）$/, '');
+      } else if (su_f.su_email && su_value && su_value.indexOf('@') < 0) {
+        su_msg = su_f.su_label.replace(/（.*）$/, '') + '格式不正确（需包含 @）';
       } else if (su_f.su_type === 'number' && su_value && isNaN(Number(su_value))) {
         su_msg = su_f.su_label.replace(/（.*）$/, '') + '需为数字';
       }
@@ -690,6 +762,19 @@
         su_icon: su_form.su_icon.value.trim() || null,
         su_sort: su_form.su_sort.value.trim() === '' ? 0 : Number(su_form.su_sort.value)
       };
+    }
+    if (su_entity === 'users') {
+      const su_pwd = su_form.su_password.value.trim();
+      const su_data = {
+        su_username: su_form.su_username.value.trim(),
+        su_email: su_form.su_email.value.trim() || null,
+        su_avatar: su_form.su_avatar.value.trim() || null
+      };
+      // 新增：留空传空串，由服务端使用默认密码 su123456；编辑：留空不传（不修改密码）
+      if (su_modalAction === 'add' || su_pwd) {
+        su_data.su_password = su_pwd;
+      }
+      return su_data;
     }
     return {
       su_title: su_form.su_title.value.trim(),

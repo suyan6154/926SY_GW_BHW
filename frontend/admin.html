@@ -33,6 +33,7 @@
       <button type="button" class="su_side-btn" data-view="works">珍宝作品</button>
       <button type="button" class="su_side-btn" data-view="categories">分类管理</button>
       <button type="button" class="su_side-btn" data-view="news">资讯管理</button>
+      <button type="button" class="su_side-btn" data-view="users">用户管理</button>
     </nav>
   </aside>
 
@@ -71,7 +72,7 @@
       <p id="su_statsError" class="su_stats-error" hidden></p>
     </section>
 
-    <!-- 三实体管理（共用一套列表逻辑，由 JS 配置化渲染） -->
+    <!-- 四实体管理（共用一套列表逻辑，由 JS 配置化渲染） -->
     <section id="su_viewEntity" class="su_view" hidden>
       <div class="su_entity-head">
         <h2 id="su_entityTitle" class="su_entity-title">珍宝作品</h2>
@@ -116,5 +117,7 @@
   <script src="js/su_config.js"></script>
   <script src="js/libs/echarts.min.js"></script>
   <script src="js/su_admin.js"></script>
+  <link rel="stylesheet" href="css/su_backtop.css?v=20261207">
+  <script src="js/su_backtop.js" defer></script>
 </body>
 </html>

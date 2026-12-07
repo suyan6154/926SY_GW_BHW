@@ -379,6 +379,28 @@ button {
     object-fit: cover;
 }
 
+/* 用户头像列：小圆图；空头像时显示用户名首字占位 */
+.su_cell-avatar {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #e5e5e5;
+    border-radius: 50%;
+    background: #f7f6f4;
+    object-fit: cover;
+}
+
+.su_cell-avatar--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-color: #e0d5c3;
+    background: #f7f3ea;
+    color: #70452f;
+    font-size: 15px;
+    font-weight: 700;
+}
+
 .su_cell-dim {
     color: #b5b5b5;
 }

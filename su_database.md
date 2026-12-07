@@ -1511,3 +1511,193 @@ Deno.serve(async (req: Request) => {
 - 测试 3「千里江山图是谁画的？」：`su_sources` 命中珍宝库《千里江山图》《千里江山图·青绿中段摹本》《千里江山图·卷尾段摹本》（共 3 条）；回复「北宋画家王希孟」
 - 测试 4「今天天气怎么样？」：`su_sources == []`；回复正常（说明无法查询实时天气并引导馆藏咨询，未编造数据）
 - 测试后临时载荷/响应文件已删除，未改动其他项目文件
+
+## 21. 阶段4补缺 用户管理接口（2026-12-07）
+
+> 执行方式：supabase MCP `execute_sql` 直接 `CREATE OR REPLACE`（先 `pg_get_functiondef` 查看旧定义后做最小改动）；测试用 curl.exe（publishable key 同放 `apikey` 与 `Authorization: Bearer` 头，JSON 载荷经 `[IO.File]::WriteAllText` + `UTF8Encoding($false)` 落盘 UTF-8 无 BOM 后 `--data-binary` 发送）
+
+### 21.1 `su_fn_admin_save` 扩展 users 实体（最小改动）
+
+- 函数签名不变：`su_fn_admin_save(p_user_id bigint, p_token text, p_entity text, p_action text, p_data jsonb) RETURNS json`，LANGUAGE plpgsql / SECURITY DEFINER / `SET search_path TO 'public', 'extensions'`，token 校验（401）、action 校验（400）、末尾 `exception when others → {code:500,message:sqlerrm}` 全部沿用
+- 仅改三处：① declare 新增 `v_password text;`；② entity 白名单 `'works','categories','news'` → `'works','categories','news','users'`；③ 原 news 分支 `else` 改为 `elsif p_entity = 'news' then`，其后追加 users 分支（作为新的 `else`）。works/categories/news 原逻辑逐字保留
+- users 分支完整 SQL（add：用户名必填非空、重名 409、`su_password` 空则默认 `su123456`，哈希 `encode(digest(convert_to(明文,'UTF8'),'sha256'),'hex')`，`su_email`/`su_avatar` 缺省 null；update：仅更新提供的字段，提供用户名时做重名（排除自身）校验，`su_password` 提供非空才重置哈希，不存在 404；delete：先删 `su_favorites where su_user_id` 再删用户，不存在 404；均返回 `data:{su_id}`）：
+
+```sql
+  ----------------------------------------------------------------- users
+  else -- p_entity = 'users'
+    if p_action = 'add' then
+      if coalesce(p_data->>'su_username', '') = '' then
+        return json_build_object('code', 400, 'message', '用户名不能为空', 'data', null);
+      end if;
+      select exists(select 1 from public.su_users where su_username = p_data->>'su_username') into v_exists;
+      if v_exists then
+        return json_build_object('code', 409, 'message', '用户名已存在', 'data', null);
+      end if;
+
+      v_password := coalesce(nullif(p_data->>'su_password', ''), 'su123456');
+
+      insert into public.su_users
+        (su_username, su_password_hash, su_email, su_avatar)
+      values
+        (p_data->>'su_username',
+         encode(digest(convert_to(v_password, 'UTF8'), 'sha256'), 'hex'),
+         p_data->>'su_email',
+         p_data->>'su_avatar')
+      returning su_id into v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    elsif p_action = 'update' then
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少用户 su_id', 'data', null);
+      end if;
+      select exists(select 1 from public.su_users where su_id = v_id) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 404, 'message', '用户不存在', 'data', null);
+      end if;
+
+      if p_data ? 'su_username' and coalesce(p_data->>'su_username', '') <> '' then
+        select count(*) into v_cnt from public.su_users
+          where su_username = p_data->>'su_username' and su_id <> v_id;
+        if v_cnt > 0 then
+          return json_build_object('code', 409, 'message', '用户名已存在', 'data', null);
+        end if;
+      end if;
+
+      update public.su_users set
+        su_username      = case when p_data ? 'su_username' and coalesce(p_data->>'su_username', '') <> ''
+                               then p_data->>'su_username' else su_username end,
+        su_email         = case when p_data ? 'su_email'  then p_data->>'su_email'  else su_email end,
+        su_avatar        = case when p_data ? 'su_avatar' then p_data->>'su_avatar' else su_avatar end,
+        su_password_hash = case when coalesce(p_data->>'su_password', '') <> ''
+                               then encode(digest(convert_to(p_data->>'su_password', 'UTF8'), 'sha256'), 'hex')
+                               else su_password_hash end
+      where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+
+    else -- delete
+      v_id := (p_data->>'su_id')::bigint;
+      if v_id is null then
+        return json_build_object('code', 400, 'message', '缺少用户 su_id', 'data', null);
+      end if;
+      select exists(select 1 from public.su_users where su_id = v_id) into v_exists;
+      if not v_exists then
+        return json_build_object('code', 404, 'message', '用户不存在', 'data', null);
+      end if;
+
+      delete from public.su_favorites where su_user_id = v_id;
+      delete from public.su_users where su_id = v_id;
+
+      return json_build_object('code', 0, 'message', 'ok', 'data', json_build_object('su_id', v_id));
+    end if;
+  end if;
+```
+
+### 21.2 新增 `su_fn_admin_list_users`（全文）
+
+```sql
+create or replace function public.su_fn_admin_list_users(p_user_id bigint, p_token text, p_kw text, p_page bigint, p_size bigint)
+returns json
+language plpgsql
+security definer
+set search_path to 'public', 'extensions'
+as $function$
+declare
+  v_username text;
+  v_expected_token text;
+  v_kw text;
+  v_page bigint;
+  v_size bigint;
+  v_total bigint;
+  v_list json;
+begin
+  -- 1. 鉴权：查用户并重算确定性 token（与 su_fn_admin_save 同款）
+  if p_user_id is null or p_token is null then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  select su_username into v_username
+    from public.su_users
+    where su_id = p_user_id
+    limit 1;
+  if v_username is null then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  v_expected_token := 'su_' || p_user_id::text || '_' ||
+    encode(digest(convert_to(p_user_id::text || v_username || 'su_salt_926', 'UTF8'), 'sha256'), 'hex');
+  if p_token <> v_expected_token then
+    return json_build_object('code', 401, 'message', '未登录或登录已失效', 'data', null);
+  end if;
+
+  -- 2. 参数归一：kw 可空；page 从 1 计；size 默认 8、上限 50
+  v_kw   := coalesce(p_kw, '');
+  v_page := greatest(coalesce(p_page, 1), 1);
+  v_size := least(greatest(coalesce(p_size, 8), 1), 50);
+
+  -- 3. 总数（按用户名/邮箱模糊过滤）
+  select count(*) into v_total
+    from public.su_users
+    where v_kw = ''
+       or su_username ilike '%' || v_kw || '%'
+       or su_email    ilike '%' || v_kw || '%';
+
+  -- 4. 当前页列表（绝不返回 su_password_hash）
+  select coalesce(json_agg(t.obj), '[]'::json) into v_list
+    from (
+      select json_build_object(
+               'su_id', u.su_id,
+               'su_username', u.su_username,
+               'su_email', u.su_email,
+               'su_avatar', u.su_avatar,
+               'su_created_at', u.su_created_at
+             ) as obj
+      from public.su_users u
+      where v_kw = ''
+         or u.su_username ilike '%' || v_kw || '%'
+         or u.su_email    ilike '%' || v_kw || '%'
+      order by u.su_id
+      limit v_size offset (v_page - 1) * v_size
+    ) t;
+
+  return json_build_object('code', 0, 'message', 'ok', 'data',
+    json_build_object('su_total', v_total, 'su_list', v_list));
+
+exception
+  when others then
+    return json_build_object('code', 500, 'message', sqlerrm, 'data', null);
+end;
+$function$;
+
+grant execute on function public.su_fn_admin_list_users(bigint, text, text, bigint, bigint) to anon, authenticated;
+```
+
+### 21.3 curl 测试记录（均 POST `/rest/v1/rpc/...`，HTTP 200）
+
+先 `su_fn_login('su_yan01','test123456')` → code 0，`su_id=24`，token=`su_24_0de3634de9e0b17f3c4e1d04644a66b6e38011786f0eea4876157f4859c72ebc`
+
+| # | 调用 | 结果 |
+|---|------|------|
+| 1 | list_users 空 kw，page=1 size=8 | `{"code":0,...,"su_total":22, su_list 8 条（首条 su_id=1 suyantest）}`，响应不含 password_hash |
+| 2 | list_users 空 kw，page=3 size=8 | su_total=22，第 3 页 6 条（分页正确：8+8+6=22） |
+| 3 | list_users kw='su_yan' | su_total=1，命中 su_yan01（su_id=24） |
+| 4 | list_users 错 token `su_24_badtok` | `{"code":401,"message":"未登录或登录已失效","data":null}` |
+| 5 | admin_save users add `su_username='su_test_u1'`（不传密码） | code 0，`data.su_id=27` |
+| 6 | `su_fn_login('su_test_u1','su123456')` | code 0（默认密码 su123456 生效） |
+| 7 | users add 再次 `su_test_u1` | `{"code":409,"message":"用户名已存在"}` |
+| 8 | users update `su_id=27`，`su_email='su_test_u1@example.com'` + `su_password='newpass888'` | code 0 |
+| 9 | `su_fn_login('su_test_u1','newpass888')` | code 0，返回邮箱已为新值（密码重置生效） |
+| 10 | `su_fn_login('su_test_u1','su123456')` | code 401 用户名或密码错误（旧密码失效） |
+| 11 | list_users kw='su_test_u1' | su_total=1，`su_email=su_test_u1@example.com`，无 password_hash 字段 |
+| 12 | users delete `su_id=27` | code 0，`data.su_id=27` |
+| 13 | list_users 空 kw | su_total=22（用户数回落） |
+| 14 | list_users kw='su_test' | su_total=0（无残留） |
+
+### 21.4 测试结论
+
+- 9 项断言全部通过：分页（page1=8 条 / page3=6 条 / su_total=22）、kw 模糊过滤（用户名/邮箱）、错 token 401、users add（默认密码 su123456 可登录）、重名 409、update 改邮箱+改密码（新密码登录成功、旧密码 401）、列表不泄露 password_hash、delete 后总数回 22、kw='su_test' 残留 0
+- 复测终态核对（SQL）：`su_users`=22 条、`su_favorites`=20 条、`su_username like 'su_test%'`=0 条，与测试前一致
+- 排错记录：初版测试脚本为 UTF-8 无 BOM 保存，`powershell -File` 按 GBK 解码导致中文注释旁的引号被吞、部分请求语句静默丢失（update 从未发出）；改用纯 ASCII 脚本后同一调用即正常。载荷 JSON 文件本身仍按规范用 WriteAllText+UTF8Encoding($false)（无 BOM）生成，不影响中文参数
+- 本次仅涉及上述两个函数（su_fn_admin_save 覆盖更新 + su_fn_admin_list_users 新建 + anon/authenticated EXECUTE 授权），未改动表结构与其他项目文件；测试临时脚本/载荷/响应文件已删除

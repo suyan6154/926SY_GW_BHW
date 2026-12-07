@@ -73,6 +73,23 @@
   }
 
   /**
+   * 动态注入返回顶部按钮组件（css + js），treasure.html 本身零改动；
+   * 组件脚本内部自带重复加载防御（document.getElementById('su_backtop')）
+   */
+  function su_injectBacktop() {
+    var su_link = document.createElement('link');
+    su_link.rel = 'stylesheet';
+    su_link.href = 'css/su_backtop.css?v=20261207';
+    document.head.appendChild(su_link);
+
+    var su_top = document.createElement('script');
+    su_top.src = 'js/su_backtop.js';
+    document.body.appendChild(su_top);
+
+    console.log(su_logTag + ' 返回顶部已注入 treasure 页');
+  }
+
+  /**
    * 一次性拉取 su_works 全部作品（su_id, su_title）缓存到内存
    */
   function su_fetchWorks() {
@@ -263,6 +280,7 @@
     }
     su_loadDependencies()
       .then(function () {
+        su_injectBacktop(); // 依赖就绪后注入返回顶部按钮
         su_injectAiChat(); // 依赖就绪后注入 AI 客服资源
         if (!window.supabase || !window.su_config) {
           throw new Error('依赖加载不完整：window.supabase 或 window.su_config 缺失');
