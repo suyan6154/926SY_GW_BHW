@@ -129,6 +129,12 @@ input {
     color: #242424;
 }
 
+/* 搜索框 iconfont 图标（由 suyan.css 全局引入） */
+.su_search-box .iconfont {
+    flex-shrink: 0;
+    font-size: 19px;
+}
+
 /* ============ 主体 ============ */
 .su_search-main {
     flex: 1;

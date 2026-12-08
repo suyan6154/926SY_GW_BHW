@@ -23,3 +23,9 @@ Thumbs.db
 .trae-html-share-packages/
 .agents/
 skills-lock.json
+
+# 项目无关文件（本地保留，不入库）
+database.md
+package.json
+package-lock.json
+.mcp.json

@@ -86,6 +86,13 @@ body {
   font-weight: 600;
 }
 
+/* ============ 页面标题 iconfont 图标 ============ */
+.su_news-header__title .iconfont {
+  margin-right: 10px;
+  font-size: 0.8em;
+  color: var(--su_accent-two);
+}
+
 /* ============ 主体 ============ */
 .su_news-main {
   flex: 1;

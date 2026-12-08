@@ -285,3 +285,10 @@
   font-size: 14px;
   text-align: center;
 }
+
+/* ============ 页面标题 iconfont 图标 ============ */
+.su_title .iconfont {
+  margin-right: 12px;
+  font-size: 0.75em;
+  color: var(--su_accent-two);
+}

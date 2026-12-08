@@ -179,6 +179,12 @@ button {
     color: #70452f;
 }
 
+/* 侧栏导航 iconfont 图标（由 suyan.css 全局引入） */
+.su_side-btn .iconfont {
+    margin-right: 8px;
+    font-size: 15px;
+}
+
 .su_admin-main {
     margin-left: 220px;
     padding: 26px 32px 40px;
