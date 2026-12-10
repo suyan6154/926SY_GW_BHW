@@ -269,3 +269,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 17:00:00 | 模型：GLM-5.3-Flash
 
 全部返回首页链接统一指向 index.html：about/comment-analysis/database/news/profile/search/vision-recognition/art-detail/gallery 九个页面共 13 处（返回首页、品牌 logo、顶栏首页/返回珍宝馆）由 treasure.html 改为 index.html；treasure.html/SYG/TYPEN 未动。
+
+## 2026-12-10 19:40:00 | 模型：GLM-5.3-Flash
+
+修复三处：1) 多模态识别页识别完成后 loading 面板未隐藏——su_renderResult 前统一 su_hideAllPanels()；2) admin 页公共页脚左列被固定侧栏遮挡——su_admin.css 加 body .su_footer margin-left:220px（≤960px 归零）；3) 数据库页 AI 问答搜不到已上传文件（破折号等全角标点字符差异导致 includes 不命中）——su-ai-chat 升级 v8：文件名与内容前 300 字先做与问题相同的清洗再去标点双向匹配；实测问『秾芳诗——宋徽宗与宣和画院特展地址』命中文件并答出上海拾英美术馆，来源标签为知识库文件。

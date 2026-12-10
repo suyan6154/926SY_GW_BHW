@@ -190,6 +190,17 @@ button {
     padding: 26px 32px 40px;
 }
 
+/* 公共页脚避让固定侧栏，防止左列被遮挡 */
+body .su_footer {
+    margin-left: 220px;
+}
+
+@media (max-width: 960px) {
+    body .su_footer {
+        margin-left: 0;
+    }
+}
+
 /* ========== 仪表盘 ========== */
 .su_stat-grid {
     display: grid;

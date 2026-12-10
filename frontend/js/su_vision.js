@@ -257,6 +257,8 @@
         throw new Error((su_data && su_data.message) ? su_data.message : '识别服务返回数据异常。');
       }
 
+      // 渲染前统一清场，确保 loading 等其他面板被隐藏
+      su_hideAllPanels();
       su_renderResult(su_data.data.su_result);
       su_setHint('识别完成');
 
