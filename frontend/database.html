@@ -77,12 +77,12 @@
     <section class="su_db-card" aria-label="文件上传与 AI 知识库">
       <div class="su_db-card__head">
         <h2 class="su_db-card__title">文件上传与 AI 知识库</h2>
-        <span class="su_db-card__hint">.txt / .md / .csv / .json · ≤ 200KB</span>
+        <span class="su_db-card__hint">.txt / .md / .csv / .json / .pdf / .docx · ≤ 10MB</span>
       </div>
 
       <!-- 上传区 -->
       <div class="su_db-upload">
-        <input id="su_fileInput" class="su_db-upload__input" type="file" accept=".txt,.md,.csv,.json">
+        <input id="su_fileInput" class="su_db-upload__input" type="file" accept=".txt,.md,.csv,.json,.pdf,.docx">
         <button id="su_uploadBtn" class="su_db-btn" type="button">上传文件</button>
         <p id="su_uploadTip" class="su_db-upload__tip" hidden></p>
       </div>
@@ -108,8 +108,11 @@
   </main>
 
   <script src="js/libs/supabase.js"></script>
+  <!-- PDF / DOCX 文本解析库（本地化，禁止 CDN） -->
+  <script src="js/libs/pdf.min.js"></script>
+  <script src="js/libs/mammoth.browser.min.js"></script>
   <script src="js/su_config.js"></script>
-  <script src="js/su_database.js?v=20261210"></script>
+  <script src="js/su_database.js?v=20261210b"></script>
   <script src="js/su_footer.js?v=20261210" defer></script>
   <script src="js/su_ai_chat.js?v=20261210" defer></script>
   <script src="js/su_backtop.js?v=20261210" defer></script>

@@ -1736,3 +1736,5 @@ CREATE POLICY su_docs_insert ON storage.objects FOR INSERT TO anon, authenticate
 - 20.4 三函数 verify_jwt=true，密钥仍仅存服务端（SU_SILICONFLOW_KEY 环境变量优先，代码内 fallback 脱敏略）。
 
 - 20.5 修复记录：su_comments.js 登录用户名兼容 su_username/username 两种字段；su_database.js 概览中 su_users 统计改走 su_fn_stats RPC（该表 RLS 禁止 anon 直查 count，此前显示 0 有误导）。
+
+- 20.6 上传扩展：database.html 支持上传 .pdf/.docx（本地 pdf.js/mammoth 提取文本后仍写入 su_ai_files，表结构不变，上限 10MB）；浏览器实测 PDF 提取英文明文、DOCX 提取中文全文成功，测试行已清理（su_ai_files 恢复 0 行）。

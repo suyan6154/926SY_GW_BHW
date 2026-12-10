@@ -257,3 +257,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 1. art-detail.html 在 AI 导览区之后新增评论区：标题"用户评论 (N)"；评论列表（select su_comments eq su_work_id order su_id.desc，展示用户名/时间/内容）；发表区 textarea + 提交按钮，登录判断读 localStorage 'su_login_user'（用户名字段 su_username），已登录 insert 发表（loading 态 + 成功刷新列表 + console.log/error），未登录显示"登录后可发表评论"并跳 login.html?next=art-detail.html?id=<当前id>。新文件 js/su_comments.js + css/su_comments.css（art-detail.html 引入，js 加 ?v=20261210）。
 2. 新页 comment-analysis.html：页头同 news 风格；作品筛选下拉（su_works select su_id,su_title，默认"全站评论"）；评论列表卡显示所属作品名；"AI 智能分析"按钮 POST functions/v1/su-ai-comment（Authorization Bearer anon key，body {su_work_id 或 null}），渲染 AI 总结、情感分布 ECharts 饼图（正面 #b69a70 / 中性 #9aa0a6 / 负面 #c0674f）、关键词标签组、改进建议列表、亮点列表；加载态与行内错误；分析结果同时 console.log。新 css/su_comment_analysis.css + js/su_comment_analysis.js（'use strict'、su_ 前缀、console.log/error、头注释）。
 3. comment-analysis.html 引入 css/suyan.css、本页 css、supabase+config、echarts.min.js、本页 js?v=20261210、su_footer.js?v、su_ai_chat.js?v、su_backtop.js?v。
+
+## 2026-12-10 16:00:00 | 模型：GLM-5.3-Flash
+
+数据库连接页上传扩展 PDF/DOCX：本地化引入 pdf.js（pdf.min.js+worker）与 mammoth.browser.min.js 到 js/libs/（禁止 CDN），su_database.js 按扩展名分支提取文本（PDF 逐页 getTextContent 拼接、DOCX extractRawText），大小上限 200KB→10MB，解析空文本给出行内提示。

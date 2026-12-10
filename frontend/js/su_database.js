@@ -10,8 +10,8 @@
  */
 (function su_initDatabasePage() {
   const SU_LOG_TAG = '[su_database]';
-  const SU_MAX_FILE_SIZE = 200 * 1024; // 上传文件大小上限：200KB
-  const SU_ALLOWED_EXT = ['txt', 'md', 'csv', 'json']; // 允许上传的扩展名
+  const SU_MAX_FILE_SIZE = 10 * 1024 * 1024; // 上传文件大小上限：10MB（PDF/DOCX 体积较大）
+  const SU_ALLOWED_EXT = ['txt', 'md', 'csv', 'json', 'pdf', 'docx']; // 允许上传的扩展名
   const SU_STAT_TABLES = ['su_works', 'su_categories', 'su_news', 'su_users', 'su_favorites', 'su_comments'];
   const SU_AI_ERROR_TEXT = '小珍暂时走神了，请稍后再问。';
 
@@ -185,6 +185,52 @@
     });
   }
 
+  /** FileReader 读取二进制 ArrayBuffer 的 Promise 封装（PDF/DOCX 解析用） */
+  function su_readFileAsArrayBuffer(su_file) {
+    return new Promise(function (su_resolve, su_reject) {
+      const su_reader = new FileReader();
+      su_reader.onload = function () {
+        su_resolve(su_reader.result);
+      };
+      su_reader.onerror = function () {
+        su_reject(su_reader.error || new Error('文件读取失败'));
+      };
+      su_reader.readAsArrayBuffer(su_file);
+    });
+  }
+
+  /** 用本地 pdf.js 提取 PDF 全文（逐页拼接文本） */
+  async function su_extractPdfText(su_file) {
+    if (!window.pdfjsLib) {
+      throw new Error('pdf.js 库未加载');
+    }
+    // worker 与主库同目录（本地文件，禁止 CDN）
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/libs/pdf.worker.min.js';
+    const su_buffer = await su_readFileAsArrayBuffer(su_file);
+    const su_doc = await window.pdfjsLib.getDocument({ data: su_buffer }).promise;
+    let su_text = '';
+    for (let su_page = 1; su_page <= su_doc.numPages; su_page += 1) {
+      const su_pageObj = await su_doc.getPage(su_page);
+      const su_textContent = await su_pageObj.getTextContent();
+      su_text += su_textContent.items.map(function (su_item) {
+        return su_item.str || '';
+      }).join(' ') + '\n';
+    }
+    console.log(SU_LOG_TAG + ' PDF 解析完成：' + su_doc.numPages + ' 页，' + su_text.length + ' 字');
+    return su_text;
+  }
+
+  /** 用本地 mammoth 提取 DOCX 全文（纯文本） */
+  async function su_extractDocxText(su_file) {
+    if (!window.mammoth) {
+      throw new Error('mammoth 库未加载');
+    }
+    const su_buffer = await su_readFileAsArrayBuffer(su_file);
+    const su_result = await window.mammoth.extractRawText({ arrayBuffer: su_buffer });
+    console.log(SU_LOG_TAG + ' DOCX 解析完成：' + (su_result.value || '').length + ' 字');
+    return String(su_result.value || '');
+  }
+
   /** 校验扩展名与大小，返回错误文案（空串表示通过） */
   function su_validateFile(su_file) {
     const su_ext = (su_file.name.split('.').pop() || '').toLowerCase();
@@ -192,7 +238,7 @@
       return '仅支持 ' + SU_ALLOWED_EXT.join(' / ') + ' 格式文件';
     }
     if (su_file.size > SU_MAX_FILE_SIZE) {
-      return '文件大小不能超过 200KB（当前 ' + su_formatSize(su_file.size) + '）';
+      return '文件大小不能超过 10MB（当前 ' + su_formatSize(su_file.size) + '）';
     }
     return '';
   }
@@ -215,7 +261,20 @@
     su_dom.su_uploadBtn.disabled = true;
     su_showUploadTip('正在上传「' + su_file.name + '」…', false);
     try {
-      const su_content = await su_readFileAsText(su_file);
+      // 按扩展名分支：PDF/DOCX 走本地解析库提取文本，其余按纯文本读取
+      const su_ext = (su_file.name.split('.').pop() || '').toLowerCase();
+      let su_content = '';
+      if (su_ext === 'pdf') {
+        su_content = await su_extractPdfText(su_file);
+      } else if (su_ext === 'docx') {
+        su_content = await su_extractDocxText(su_file);
+      } else {
+        su_content = await su_readFileAsText(su_file);
+      }
+      if (!su_content.trim()) {
+        su_showUploadTip('「' + su_file.name + '」解析后没有可用的文本内容（可能是扫描件或空文档）。', true);
+        return;
+      }
       const su_response = await su_client.from('su_ai_files').insert({
         su_filename: su_file.name,
         su_mime: su_file.type || 'text/plain',
