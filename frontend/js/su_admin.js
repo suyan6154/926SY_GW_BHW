@@ -69,7 +69,7 @@
   if (!su_loginInfo || !su_loginInfo.su_token) {
     su_showGate('请先登录', '即将跳转到登录页…');
     setTimeout(function () {
-      window.location.replace('login.html');
+      window.location.replace('login.html?next=admin.html');
     }, 1500);
     return;
   }
@@ -79,7 +79,7 @@
     localStorage.removeItem('su_login_user');
     su_showGate('登录已失效，请重新登录', '即将跳转到登录页…');
     setTimeout(function () {
-      window.location.replace('login.html');
+      window.location.replace('login.html?next=admin.html');
     }, 1200);
   }
 

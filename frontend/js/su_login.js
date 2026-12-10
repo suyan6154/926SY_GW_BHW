@@ -6,9 +6,13 @@
  * 登录页：行内正则校验 + Canvas 图形验证码 + Supabase RPC（su_fn_login）
  */
 (function su_initLoginPage() {
-  // 已登录（localStorage 存在 su_login_user）直接跳转个人主页
+  // 解析 next 参数（仅允许 admin.html，其余回个人主页，防开放重定向）
+  const su_next = new URLSearchParams(window.location.search).get('next') === 'admin.html'
+    ? 'admin.html'
+    : 'profile.html';
+  // 已登录（localStorage 存在 su_login_user）直接跳转目标页
   if (localStorage.getItem('su_login_user')) {
-    window.location.replace('profile.html');
+    window.location.replace(su_next);
     return;
   }
 
@@ -207,9 +211,9 @@
       if (su_result && su_result.code === 0 && su_result.data) {
         localStorage.setItem('su_login_user', JSON.stringify(su_result.data));
         console.log('[su_login] 登录成功，已写入 localStorage 键 su_login_user：', su_result.data);
-        su_showMessage('登录成功，正在跳转个人主页…', 'success');
+        su_showMessage(su_next === 'admin.html' ? '登录成功，正在进入后台管理…' : '登录成功，正在跳转个人主页…', 'success');
         setTimeout(function () {
-          window.location.replace('profile.html');
+          window.location.replace(su_next);
         }, 600);
       } else {
         const su_msg = (su_result && su_result.message) || '登录失败，请稍后重试';
