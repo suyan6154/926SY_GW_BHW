@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/suyan.css?v=20261210">
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="css/su_art_detail.css">
+    <link rel="stylesheet" href="css/su_comments.css?v=20261210">
     <link rel="stylesheet" href="css/su_ai_chat.css?v=20261207c">
     <link rel="stylesheet" href="css/su_backtop.css?v=20261207">
 </head>
@@ -126,6 +127,25 @@
                         </div>
                     </section>
 
+                    <!-- 用户评论 -->
+                    <section id="su_comments" class="su_comments" aria-label="用户评论">
+                        <h2 class="su_block-title">用户评论 (<span id="su_commentCount">0</span>)</h2>
+                        <div id="su_commentList" class="su_comments-list">
+                            <p class="su_comments-empty">评论加载中…</p>
+                        </div>
+                        <div id="su_commentEditor" class="su_comments-editor" hidden>
+                            <textarea id="su_commentInput" class="su_comments-input" rows="3" maxlength="200" placeholder="分享你对这件作品的看法…（200 字以内）"></textarea>
+                            <div class="su_comments-actions">
+                                <span id="su_commentTip" class="su_comments-tip" hidden></span>
+                                <button id="su_commentSubmit" class="su_comments-submit" type="button">发表评论</button>
+                            </div>
+                        </div>
+                        <p id="su_commentLoginTip" class="su_comments-login" hidden>
+                            登录后可发表评论，
+                            <a id="su_commentLoginLink" href="login.html">去登录 →</a>
+                        </p>
+                    </section>
+
                     <!-- 智能推荐 -->
                     <section id="su_rec2" class="su_rec2" aria-label="智能推荐">
                         <div class="su_rec2-head">
@@ -194,6 +214,7 @@
     <script src="js/su_art_detail.js"></script>
     <script src="js/su_ai_guide.js"></script>
     <script src="js/su_recommend.js"></script>
+    <script src="js/su_comments.js?v=20261210"></script>
     <script src="js/su_ai_chat.js" defer></script>
     <script src="js/su_backtop.js" defer></script>
     <script src="js/su_footer.js?v=20261210" defer></script>

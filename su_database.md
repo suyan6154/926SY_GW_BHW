@@ -1701,3 +1701,38 @@ grant execute on function public.su_fn_admin_list_users(bigint, text, text, bigi
 - 复测终态核对（SQL）：`su_users`=22 条、`su_favorites`=20 条、`su_username like 'su_test%'`=0 条，与测试前一致
 - 排错记录：初版测试脚本为 UTF-8 无 BOM 保存，`powershell -File` 按 GBK 解码导致中文注释旁的引号被吞、部分请求语句静默丢失（update 从未发出）；改用纯 ASCII 脚本后同一调用即正常。载荷 JSON 文件本身仍按规范用 WriteAllText+UTF8Encoding($false)（无 BOM）生成，不影响中文参数
 - 本次仅涉及上述两个函数（su_fn_admin_save 覆盖更新 + su_fn_admin_list_users 新建 + anon/authenticated EXECUTE 授权），未改动表结构与其他项目文件；测试临时脚本/载荷/响应文件已删除
+
+## 第 19 节 | 2026-12-10 | 三新页扩展：AI 文件知识库 + 评论 + 多模态（模型：GLM-5.3-Flash）
+
+```sql
+-- 19.1 新表 su_ai_files（数据库连接页上传文件，供 AI 客服检索）
+CREATE TABLE IF NOT EXISTS public.su_ai_files (
+  su_id bigserial PRIMARY KEY,
+  su_filename varchar(200) NOT NULL,
+  su_mime varchar(100) NOT NULL DEFAULT 'text/plain',
+  su_size bigint NOT NULL DEFAULT 0,
+  su_storage_path varchar(300),
+  su_content text NOT NULL DEFAULT '',
+  su_created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.su_ai_files ENABLE ROW LEVEL SECURITY;
+CREATE POLICY su_ai_files_read ON public.su_ai_files FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY su_ai_files_insert ON public.su_ai_files FOR INSERT TO anon, authenticated WITH CHECK (true);
+
+-- 19.2 Storage 桶 su-docs（公开读）+ 读写策略（database.html 上传用）
+INSERT INTO storage.buckets (id, name, public) VALUES ('su-docs', 'su-docs', true) ON CONFLICT (id) DO NOTHING;
+CREATE POLICY su_docs_read ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'su-docs');
+CREATE POLICY su_docs_insert ON storage.objects FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'su-docs');
+```
+
+- 19.3 说明：su_comments 表与 20 条模拟数据由此前并行会话创建（列：su_id/su_work_id/su_username/su_content/su_created_at，RLS anon 可读可插），本次沿用未改结构；评论情感分析由 LLM 完成，无需人工评分字段。
+- 19.4 执行后核对：su_comments=20 行；su_ai_files=0 行（初始）；pg_policies 两表共 4 条；storage.buckets su-docs public=true。
+
+## 第 20 节 | 2026-12-10 | Edge Functions 部署（模型：GLM-5.3-Flash）
+
+- 20.1 su-ai-chat 升级 v7：检索源新增 su_ai_files（全量拉取后双向 includes 匹配文件名，命中文件注入内容前 800 字 + 来源标记 su_page=database.html），其余逻辑与 v6 一致。
+- 20.2 su-ai-comment（新建）：拉取 su_comments（可按 su_work_id 过滤，limit 200）→ DeepSeek-V4-Flash 输出严格 JSON（总结/情感条数分布/关键词/建议/亮点）→ 服务端容错解析（截取首尾大括号），解析失败回退纯文本+情感置零。curl 实测 HTTP 200：全站 20 条 → 情感 9 正/11 中/0 负 + 关键词 10 个 + 建议 4 条。
+- 20.3 su-ai-vision（新建）：Qwen/Qwen3-VL-8B-Instruct（硅基流动实测可用；旧 Pro/Qwen2.5-VL 已停用）识别 base64 图片（≤4MB）→ 输出严格 JSON（是否书画/猜测作品/分类/朝代/描述/标签）→ 服务端与 su_works 标题双向匹配站内珍宝。curl 实测 HTTP 200：day3.jpg 识别为《溪山行旅图》宋代山水 → 匹配站内珍宝 su_id=2。
+- 20.4 三函数 verify_jwt=true，密钥仍仅存服务端（SU_SILICONFLOW_KEY 环境变量优先，代码内 fallback 脱敏略）。
+
+- 20.5 修复记录：su_comments.js 登录用户名兼容 su_username/username 两种字段；su_database.js 概览中 su_users 统计改走 su_fn_stats RPC（该表 RLS 禁止 anon 直查 count，此前显示 0 有误导）。

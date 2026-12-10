@@ -45,6 +45,24 @@ const su_pages = [
     su_tags: ['表单校验', 'RPC']
   },
   {
+    su_title: '数据库连接',
+    su_file: 'database.html',
+    su_desc: 'Supabase 连接信息、表数据概览与文件上传 AI 知识库问答。',
+    su_tags: ['Storage', 'RAG']
+  },
+  {
+    su_title: '评论分析',
+    su_file: 'comment-analysis.html',
+    su_desc: '珍宝评论列表与 AI 情感分析，ECharts 图表可视化。',
+    su_tags: ['LLM', 'ECharts']
+  },
+  {
+    su_title: '多模态识别',
+    su_file: 'vision-recognition.html',
+    su_desc: '上传图片经多模态大模型识别内容并匹配站内珍宝。',
+    su_tags: ['Qwen3-VL', '多模态']
+  },
+  {
     su_title: '个人中心',
     su_file: 'profile.html',
     su_desc: '登录态展示、我的收藏与搜索历史，未登录自动跳转登录页。',

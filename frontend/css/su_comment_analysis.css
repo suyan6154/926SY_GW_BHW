@@ -1,0 +1,463 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash */
+
+/* ============ 变量（与 news 页保持一致） ============ */
+:root {
+  --su_ca-bg: #f1f1f1;
+  --su_ca-ink: #242424;
+  --su_ca-ink-dim: #6b6b6b;
+  --su_ca-line: #e5e5e5;
+  --su_ca-accent: #b69a70;
+  --su_ca-accent-two: #70452f;
+  --su_ca-negative: #c0674f;
+  --su_ca-neutral: #9aa0a6;
+  --su_ca-panel: #fff;
+  --su_ca-radius: 10px;
+  --su_ca-max-width: 1080px;
+}
+
+/* ============ 基础 ============ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--su_ca-bg);
+  color: var(--su_ca-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ 头部 ============ */
+.su_ca-header {
+  padding: 34px 24px 6px;
+}
+
+.su_ca-header__inner {
+  max-width: var(--su_ca-max-width);
+  margin: 0 auto;
+}
+
+.su_ca-back {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--su_ca-ink-dim);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.su_ca-back:hover {
+  color: var(--su_ca-accent-two);
+  transform: translateX(-3px);
+}
+
+.su_ca-header__eyebrow {
+  margin: 0 0 8px;
+  color: var(--su_ca-accent-two);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.su_ca-header__title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--su_ca-ink);
+}
+
+.su_ca-header__desc {
+  margin: 10px 0 0;
+  color: var(--su_ca-ink-dim);
+  font-size: 14px;
+}
+
+#su_caHeaderCount {
+  color: var(--su_ca-ink);
+  font-weight: 600;
+}
+
+/* ============ 主体 ============ */
+.su_ca-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--su_ca-max-width);
+  margin: 0 auto;
+  padding: 22px 24px 44px;
+}
+
+/* ============ 工具条 ============ */
+.su_ca-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--su_ca-line);
+  border-radius: var(--su_ca-radius);
+  background: var(--su_ca-panel);
+}
+
+.su_ca-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--su_ca-line);
+  border-radius: 999px;
+  background: #f7f7f7;
+  transition: border-color 0.2s ease;
+}
+
+.su_ca-select:focus-within {
+  border-color: var(--su_ca-accent);
+}
+
+.su_ca-select__label {
+  color: var(--su_ca-ink-dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.su_ca-select__input {
+  max-width: 260px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--su_ca-ink);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.su_ca-scope {
+  color: var(--su_ca-ink-dim);
+  font-size: 13px;
+}
+
+/* ============ 行内提示 ============ */
+.su_ca-tip {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--su_ca-line);
+  border-radius: var(--su_ca-radius);
+  background: var(--su_ca-panel);
+  color: var(--su_ca-ink-dim);
+  font-size: 13px;
+}
+
+.su_ca-tip[hidden] {
+  display: none;
+}
+
+.su_ca-tip--loading {
+  color: var(--su_ca-accent-two);
+}
+
+.su_ca-tip--error {
+  border-color: rgba(192, 103, 79, 0.5);
+  color: var(--su_ca-negative);
+}
+
+/* ============ 分区 ============ */
+.su_ca-block {
+  margin-top: 30px;
+}
+
+.su_ca-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--su_ca-line);
+}
+
+.su_ca-block__title {
+  position: relative;
+  margin: 0;
+  padding-left: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.su_ca-block__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--su_ca-accent-two);
+  transform: translateY(-50%);
+}
+
+.su_ca-block__hint {
+  color: var(--su_ca-ink-dim);
+  font-size: 13px;
+}
+
+/* ============ 空状态 ============ */
+.su_ca-empty {
+  margin: 0;
+  padding: 26px;
+  border: 1px dashed #ddd;
+  border-radius: var(--su_ca-radius);
+  color: var(--su_ca-ink-dim);
+  font-size: 13px;
+  text-align: center;
+}
+
+.su_ca-empty[hidden] {
+  display: none;
+}
+
+/* ============ 评论列表卡 ============ */
+.su_ca-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.su_ca-item {
+  padding: 14px 16px;
+  border: 1px solid var(--su_ca-line);
+  border-radius: var(--su_ca-radius);
+  background: var(--su_ca-panel);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.su_ca-item:hover {
+  border-color: var(--su_ca-accent);
+  box-shadow: 0 8px 20px -12px rgba(112, 69, 47, 0.35);
+}
+
+.su_ca-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.su_ca-item__user {
+  color: var(--su_ca-accent-two);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.su_ca-item__work {
+  overflow: hidden;
+  padding: 2px 10px;
+  border: 1px solid #e5dccb;
+  border-radius: 999px;
+  background: #f7f3ea;
+  color: #8a6d4b;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.su_ca-item__time {
+  margin-left: auto;
+  color: var(--su_ca-ink-dim);
+  font-size: 12px;
+}
+
+.su_ca-item__content {
+  margin: 8px 0 0;
+  color: #4a4a4a;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* ============ AI 分析区 ============ */
+.su_ca-ai-note {
+  margin: 12px 0 0;
+  color: var(--su_ca-ink-dim);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.su_ca-ai-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px;
+  border: 1px solid var(--su_ca-accent);
+  border-radius: 999px;
+  background: var(--su_ca-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.su_ca-ai-button:hover:not(:disabled),
+.su_ca-ai-button:focus-visible:not(:disabled) {
+  background: #a08256;
+  transform: translateY(-1px);
+}
+
+.su_ca-ai-button:focus-visible {
+  outline: 2px solid var(--su_ca-accent);
+  outline-offset: 3px;
+}
+
+.su_ca-ai-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.su_ca-ai-result {
+  margin-top: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.su_ca-ai-result[hidden] {
+  display: none;
+}
+
+.su_ca-panel {
+  padding: 16px 18px;
+  border: 1px solid var(--su_ca-line);
+  border-radius: var(--su_ca-radius);
+  background: var(--su_ca-panel);
+}
+
+.su_ca-panel__title {
+  position: relative;
+  margin: 0 0 12px;
+  padding-left: 12px;
+  color: var(--su_ca-accent-two);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.su_ca-panel__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--su_ca-accent);
+  transform: translateY(-50%);
+}
+
+.su_ca-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* AI 总结 */
+.su_ca-summary-text {
+  margin: 0;
+  color: #4a4a4a;
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: justify;
+  white-space: pre-line;
+}
+
+.su_ca-summary-meta {
+  margin: 10px 0 0;
+  color: var(--su_ca-ink-dim);
+  font-size: 12px;
+}
+
+/* 情感分布饼图 */
+.su_ca-pie {
+  width: 100%;
+  height: 280px;
+}
+
+.su_ca-pie[hidden] {
+  display: none;
+}
+
+/* 关键词标签组 */
+.su_ca-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.su_ca-tag {
+  padding: 5px 14px;
+  border: 1px solid #e5dccb;
+  border-radius: 999px;
+  background: #f7f3ea;
+  color: #8a6d4b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 建议与亮点列表 */
+.su_ca-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.su_ca-items li {
+  position: relative;
+  padding: 8px 12px 8px 26px;
+  border: 1px solid var(--su_ca-line);
+  border-radius: 8px;
+  background: #f9f8f5;
+  color: #4a4a4a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.su_ca-items li::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 1em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--su_ca-accent);
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 760px) {
+  .su_ca-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .su_ca-item__time {
+    margin-left: 0;
+  }
+
+  .su_ca-select__input {
+    max-width: 200px;
+  }
+}

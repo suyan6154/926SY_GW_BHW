@@ -1,0 +1,550 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash */
+
+/* ============ 页头 ============ */
+.su_db-header {
+  padding: 34px 24px 6px;
+}
+
+.su_db-header__inner {
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+}
+
+.su_back {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.su_back:hover {
+  color: var(--su_accent-two);
+  transform: translateX(-3px);
+}
+
+.su_db-header__eyebrow {
+  margin: 0 0 8px;
+  color: var(--su_accent-two);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.su_db-header__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--su_ink);
+}
+
+/* 标题旁数据库图标（内联 SVG） */
+.su_db-header__title svg {
+  flex: none;
+  color: var(--su_accent-two);
+}
+
+.su_db-header__desc {
+  margin: 10px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 14px;
+}
+
+/* ============ 主体与卡片 ============ */
+.su_db-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--su_max-width);
+  margin: 0 auto;
+  padding: 22px 24px 44px;
+}
+
+.su_db-card {
+  margin-top: 26px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--su_line);
+  border-radius: var(--su_radius);
+  background: var(--su_card-bg, #fff);
+}
+
+.su_db-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--su_line);
+}
+
+.su_db-card__title {
+  position: relative;
+  margin: 0;
+  padding-left: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* 标题左侧金棕竖条 */
+.su_db-card__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--su_accent-two);
+  transform: translateY(-50%);
+}
+
+.su_db-card__hint {
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+/* ============ 通用按钮 ============ */
+.su_db-btn {
+  padding: 8px 18px;
+  border: 1px solid var(--su_accent);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--su_accent-two);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.su_db-btn:hover {
+  background: rgba(182, 154, 112, 0.14);
+  transform: translateY(-1px);
+}
+
+.su_db-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.su_db-btn--solid {
+  background: var(--su_accent-two);
+  border-color: var(--su_accent-two);
+  color: #fff;
+}
+
+.su_db-btn--solid:hover {
+  background: #5d3a28;
+}
+
+/* ============ A 连接信息 ============ */
+.su_db-conn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.su_db-conn__row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--su_line);
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.su_db-conn__label {
+  flex: 0 0 72px;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+.su_db-conn__value {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--su_ink);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.su_db-conn__state {
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+.su_db-conn__state--ok {
+  color: #2e7d52;
+  font-weight: 600;
+}
+
+.su_db-conn__state--fail {
+  color: #c04a4a;
+  font-weight: 600;
+}
+
+.su_db-conn__actions {
+  margin-top: 2px;
+}
+
+/* ============ B 数据概览 ============ */
+.su_db-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.su_db-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--su_line);
+  border-radius: 10px;
+  background: #fafafa;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.su_db-stat:hover {
+  border-color: var(--su_accent);
+  transform: translateY(-2px);
+}
+
+.su_db-stat__name {
+  color: var(--su_ink-dim);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+}
+
+.su_db-stat__count {
+  color: var(--su_accent-two);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* RLS 说明 */
+.su_db-rls {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed #d5d5d5;
+  border-radius: 8px;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+}
+
+/* ============ C 上传区 ============ */
+.su_db-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px dashed var(--su_accent);
+  border-radius: 10px;
+  background: rgba(182, 154, 112, 0.05);
+}
+
+.su_db-upload__input {
+  max-width: 100%;
+  color: var(--su_ink-dim);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+/* 文件选择按钮样式（现代浏览器） */
+.su_db-upload__input::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: var(--su_ink);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.su_db-upload__input::file-selector-button:hover {
+  border-color: var(--su_accent);
+  background: #ececec;
+}
+
+.su_db-upload__tip {
+  flex-basis: 100%;
+  margin: 0;
+  color: #2e7d52;
+  font-size: 13px;
+}
+
+.su_db-upload__tip--error {
+  color: #c04a4a;
+}
+
+/* ============ 小节标题（文件列表 / AI 问答共用） ============ */
+.su_db-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 20px 0 10px;
+}
+
+.su_db-subhead__title {
+  position: relative;
+  margin: 0;
+  padding-left: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.su_db-subhead__title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--su_accent);
+  transform: translateY(-50%);
+}
+
+.su_db-subhead__hint {
+  color: var(--su_ink-dim);
+  font-size: 12.5px;
+}
+
+/* ============ C 文件列表 ============ */
+.su_db-files__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.su_db-file {
+  padding: 12px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 10px;
+  background: #fafafa;
+  transition: border-color 0.2s ease;
+}
+
+.su_db-file:hover {
+  border-color: var(--su_accent);
+}
+
+.su_db-file__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.su_db-file__name {
+  color: var(--su_ink);
+  font-size: 14px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.su_db-file__meta {
+  flex: none;
+  color: #a0a0a0;
+  font-size: 12px;
+}
+
+.su_db-file__preview {
+  margin: 6px 0 0;
+  color: var(--su_ink-dim);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.su_db-files__empty {
+  margin: 0;
+  padding: 14px 4px;
+  color: var(--su_ink-dim);
+  font-size: 13.5px;
+}
+
+/* ============ C AI 知识库问答 ============ */
+.su_db-ai__bar {
+  display: flex;
+  gap: 10px;
+}
+
+.su_db-ai__input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: var(--su_ink);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.su_db-ai__input:focus {
+  border-color: var(--su_accent);
+  background: #fff;
+}
+
+.su_db-ai__input::placeholder {
+  color: #a0a0a0;
+}
+
+.su_db-ai__msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--su_line);
+  border-radius: 10px;
+  background: #fafafa;
+  overflow-y: auto;
+}
+
+.su_db-ai__bubble {
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* 用户气泡（右侧金棕） */
+.su_db-ai__bubble--user {
+  align-self: flex-end;
+  background: var(--su_accent-two);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* AI 气泡（左侧白底描边） */
+.su_db-ai__bubble--bot {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--su_line);
+  border-bottom-left-radius: 4px;
+}
+
+/* 来源标签行（参考 su_ai_chat 的 su_ai_source 样式） */
+.su_db-ai__source {
+  align-self: flex-start;
+  max-width: 86%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #8a6d4b;
+  font-size: 12px;
+}
+
+.su_db-ai__source-link {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(182, 154, 112, 0.08);
+  color: #8a6d4b;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.su_db-ai__source-link:hover {
+  background: rgba(182, 154, 112, 0.2);
+  color: var(--su_accent-two);
+  text-decoration: underline;
+}
+
+/* 三点加载动画 */
+.su_db-ai__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.su_db-ai__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--su_accent);
+  animation: su_db_blink 1.2s ease-in-out infinite;
+}
+
+.su_db-ai__dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.su_db-ai__dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes su_db_blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 640px) {
+  .su_db-header {
+    padding: 24px 18px 4px;
+  }
+
+  .su_db-main {
+    padding: 18px 18px 36px;
+  }
+
+  .su_db-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .su_db-conn__row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .su_db-conn__label {
+    flex: none;
+  }
+
+  .su_db-ai__bar {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .su_db-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su_db-stat,
+  .su_db-file,
+  .su_db-btn,
+  .su_db-ai__dots i {
+    transition: none;
+    animation: none;
+  }
+}

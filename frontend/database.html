@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据库连接 - 中华珍宝馆</title>
+  <link rel="stylesheet" href="css/suyan.css?v=20261210">
+  <link rel="stylesheet" href="css/su_database.css?v=20261210">
+  <link rel="stylesheet" href="css/su_ai_chat.css?v=20261210">
+  <link rel="stylesheet" href="css/su_backtop.css?v=20261210">
+</head>
+<body>
+  <!-- 页头：返回 + 标题 -->
+  <header class="su_db-header">
+    <div class="su_db-header__inner">
+      <a class="su_back" href="treasure.html">← 返回首页</a>
+      <p class="su_db-header__eyebrow">苏妍 · 中华珍宝馆</p>
+      <h1 class="su_db-header__title">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        数据库连接
+      </h1>
+      <p class="su_db-header__desc">
+        Supabase 连接信息、六表数据概览与文件上传 AI 知识库问答
+      </p>
+    </div>
+  </header>
+
+  <main class="su_db-main">
+    <!-- A 连接信息卡 -->
+    <section class="su_db-card" aria-label="连接信息">
+      <div class="su_db-card__head">
+        <h2 class="su_db-card__title">连接信息</h2>
+        <span class="su_db-card__hint">读取自 js/su_config.js</span>
+      </div>
+      <div class="su_db-conn">
+        <div class="su_db-conn__row">
+          <span class="su_db-conn__label">项目 URL</span>
+          <code id="su_connUrl" class="su_db-conn__value">--</code>
+        </div>
+        <div class="su_db-conn__row">
+          <span class="su_db-conn__label">项目 ID</span>
+          <code id="su_connProjectId" class="su_db-conn__value">--</code>
+        </div>
+        <div class="su_db-conn__row">
+          <span class="su_db-conn__label">Anon Key</span>
+          <code id="su_connKey" class="su_db-conn__value">--</code>
+        </div>
+        <div class="su_db-conn__row">
+          <span class="su_db-conn__label">连接状态</span>
+          <span id="su_connState" class="su_db-conn__state">未测试</span>
+        </div>
+        <div class="su_db-conn__actions">
+          <button id="su_testBtn" class="su_db-btn" type="button">测试连接</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- B 数据概览卡 -->
+    <section class="su_db-card" aria-label="数据概览">
+      <div class="su_db-card__head">
+        <h2 class="su_db-card__title">数据概览</h2>
+        <span class="su_db-card__hint">count:'exact' 精确统计</span>
+      </div>
+      <div id="su_statGrid" class="su_db-stats"></div>
+      <p class="su_db-rls">
+        以上表均已启用 RLS 行级安全策略：anon 匿名角色仅能按策略读取公开数据，
+        写入与删除受各表策略约束，前端仅持有 publishable key。
+      </p>
+    </section>
+
+    <!-- C 文件上传与 AI 知识库卡 -->
+    <section class="su_db-card" aria-label="文件上传与 AI 知识库">
+      <div class="su_db-card__head">
+        <h2 class="su_db-card__title">文件上传与 AI 知识库</h2>
+        <span class="su_db-card__hint">.txt / .md / .csv / .json · ≤ 200KB</span>
+      </div>
+
+      <!-- 上传区 -->
+      <div class="su_db-upload">
+        <input id="su_fileInput" class="su_db-upload__input" type="file" accept=".txt,.md,.csv,.json">
+        <button id="su_uploadBtn" class="su_db-btn" type="button">上传文件</button>
+        <p id="su_uploadTip" class="su_db-upload__tip" hidden></p>
+      </div>
+
+      <!-- 已上传文件列表 -->
+      <div class="su_db-subhead">
+        <h3 class="su_db-subhead__title">已上传文件</h3>
+        <span id="su_fileCount" class="su_db-subhead__hint"></span>
+      </div>
+      <div id="su_fileList" class="su_db-files__list"></div>
+
+      <!-- AI 知识库问答 -->
+      <div class="su_db-subhead">
+        <h3 class="su_db-subhead__title">AI 知识库问答</h3>
+        <span class="su_db-subhead__hint">基于知识库文件的 RAG 检索回答</span>
+      </div>
+      <div class="su_db-ai__bar">
+        <input id="su_aiInput" class="su_db-ai__input" type="text" placeholder="向 AI 提问，例如：知识库里的文件都讲了什么？" autocomplete="off">
+        <button id="su_aiAskBtn" class="su_db-btn su_db-btn--solid" type="button">提问</button>
+      </div>
+      <div id="su_aiMsgs" class="su_db-ai__msgs"></div>
+    </section>
+  </main>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/su_database.js?v=20261210"></script>
+  <script src="js/su_footer.js?v=20261210" defer></script>
+  <script src="js/su_ai_chat.js?v=20261210" defer></script>
+  <script src="js/su_backtop.js?v=20261210" defer></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>评论分析 · 苏妍 · 中华珍宝馆</title>
+  <link rel="stylesheet" href="css/suyan.css?v=20261210">
+  <link rel="stylesheet" href="css/su_comment_analysis.css?v=20261210">
+  <link rel="stylesheet" href="css/su_ai_chat.css?v=20261207c">
+  <link rel="stylesheet" href="css/su_backtop.css?v=20261207">
+</head>
+<body>
+  <!-- 页头：与馆内资讯页风格一致 -->
+  <header class="su_ca-header">
+    <div class="su_ca-header__inner">
+      <a class="su_ca-back" href="treasure.html">← 返回首页</a>
+      <p class="su_ca-header__eyebrow">苏妍 · 中华珍宝馆</p>
+      <h1 class="su_ca-header__title">评论分析</h1>
+      <p class="su_ca-header__desc">
+        聆听每一位观展者的声音，当前范围共 <span id="su_caHeaderCount">--</span> 条评论
+      </p>
+    </div>
+  </header>
+
+  <main class="su_ca-main">
+    <!-- 工具条：作品筛选 -->
+    <div class="su_ca-toolbar">
+      <label class="su_ca-select" for="su_caWorkSelect">
+        <span class="su_ca-select__label">筛选作品</span>
+        <select id="su_caWorkSelect" class="su_ca-select__input">
+          <option value="">全站评论</option>
+        </select>
+      </label>
+      <span id="su_caScopeName" class="su_ca-scope">当前范围：全站评论</span>
+    </div>
+
+    <!-- 行内提示：加载中 / 错误 -->
+    <p id="su_caTip" class="su_ca-tip" hidden></p>
+
+    <!-- 评论列表卡 -->
+    <section class="su_ca-block">
+      <div class="su_ca-block__head">
+        <h2 class="su_ca-block__title">评论列表</h2>
+        <span id="su_caListHint" class="su_ca-block__hint">加载中…</span>
+      </div>
+      <div id="su_caList" class="su_ca-list">
+        <p class="su_ca-empty">评论加载中…</p>
+      </div>
+    </section>
+
+    <!-- AI 智能分析 -->
+    <section class="su_ca-block">
+      <div class="su_ca-block__head">
+        <h2 class="su_ca-block__title">AI 智能分析</h2>
+        <button id="su_caAiButton" class="su_ca-ai-button" type="button">AI 智能分析</button>
+      </div>
+      <p class="su_ca-ai-note">由馆内 AI 讲解员基于当前筛选范围的评论内容生成，仅供参考</p>
+      <div id="su_caAiEmpty" class="su_ca-empty">点击右上角"AI 智能分析"按钮，生成评论总结、情感分布与关键词洞察</div>
+      <div id="su_caAiResult" class="su_ca-ai-result" hidden>
+        <div class="su_ca-panel su_ca-summary">
+          <h3 class="su_ca-panel__title">AI 总结</h3>
+          <p id="su_caSummary" class="su_ca-summary-text"></p>
+          <p id="su_caAiMeta" class="su_ca-summary-meta"></p>
+        </div>
+        <div class="su_ca-duo">
+          <div class="su_ca-panel">
+            <h3 class="su_ca-panel__title">情感分布</h3>
+            <div id="su_caPie" class="su_ca-pie"></div>
+            <p id="su_caPieEmpty" class="su_ca-empty" hidden>暂无可统计的情感数据</p>
+          </div>
+          <div class="su_ca-panel">
+            <h3 class="su_ca-panel__title">关键词</h3>
+            <div id="su_caKeywords" class="su_ca-tags"></div>
+          </div>
+        </div>
+        <div class="su_ca-duo">
+          <div class="su_ca-panel">
+            <h3 class="su_ca-panel__title">改进建议</h3>
+            <ul id="su_caSuggestions" class="su_ca-items"></ul>
+          </div>
+          <div class="su_ca-panel">
+            <h3 class="su_ca-panel__title">评论亮点</h3>
+            <ul id="su_caHighlights" class="su_ca-items"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/libs/echarts.min.js"></script>
+  <script src="js/su_comment_analysis.js?v=20261210"></script>
+  <script src="js/su_ai_chat.js" defer></script>
+  <script src="js/su_backtop.js" defer></script>
+  <script src="js/su_footer.js?v=20261210" defer></script>
+</body>
+</html>

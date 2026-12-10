@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多模态识别 - 中华珍宝馆</title>
+  <link rel="stylesheet" href="css/suyan.css?v=20261210">
+  <link rel="stylesheet" href="css/su_vision.css?v=20261210">
+  <link rel="stylesheet" href="css/su_ai_chat.css?v=20261207c">
+  <link rel="stylesheet" href="css/su_backtop.css?v=20261207">
+</head>
+<body>
+  <header class="su_vision-header">
+    <div class="su_vision-header__inner">
+      <a class="su_back" href="treasure.html">← 返回首页</a>
+      <p class="su_vision-header__eyebrow">苏妍 · 中华珍宝馆</p>
+      <h1 class="su_vision-header__title"><i class="iconfont icon-sousuoxuanzhong" aria-hidden="true"></i>多模态识别</h1>
+      <p class="su_vision-header__desc">
+        上传书画图片，AI 将判断是否为书画并猜测名称、分类、朝代，同时尝试匹配馆内珍宝（图片不超过 4MB）
+      </p>
+    </div>
+  </header>
+
+  <main class="su_vision-main">
+    <div class="su_vision-layout">
+      <!-- 左栏：图片上传区 -->
+      <section class="su_vision-panel">
+        <div class="su_vision-panel__head">
+          <h2 class="su_vision-panel__title">上传图片</h2>
+          <span class="su_vision-panel__hint">支持 JPG / PNG / WebP</span>
+        </div>
+
+        <div id="su_dropZone" class="su_upload" role="button" tabindex="0" aria-label="点击或拖拽选择图片">
+          <input id="su_fileInput" class="su_upload__input" type="file" accept="image/*" hidden>
+          <div id="su_uploadEmpty" class="su_upload__empty">
+            <span class="su_upload__icon" aria-hidden="true">🖼</span>
+            <p class="su_upload__text">点击选择图片，或将图片拖拽到此处</p>
+            <p class="su_upload__sub">图片大小不超过 4MB，选中后可点击图片更换</p>
+          </div>
+          <div id="su_previewWrap" class="su_upload__preview" hidden>
+            <img id="su_previewImg" class="su_upload__img" alt="已选择的图片预览">
+          </div>
+        </div>
+
+        <p id="su_uploadError" class="su_upload-error" hidden></p>
+
+        <label class="su_question">
+          <span class="su_question__label">可选提问</span>
+          <input id="su_questionInput" class="su_question__input" type="text"
+            placeholder="如：这幅画是哪个朝代的？（可留空）" autocomplete="off" maxlength="100">
+        </label>
+
+        <button id="su_startBtn" class="su_vision-btn" type="button" disabled>开始识别</button>
+      </section>
+
+      <!-- 右栏：识别结果区 -->
+      <section class="su_vision-panel">
+        <div class="su_vision-panel__head">
+          <h2 class="su_vision-panel__title">识别结果</h2>
+          <span id="su_resultHint" class="su_vision-panel__hint">等待上传图片</span>
+        </div>
+
+        <!-- 未识别时的占位提示 -->
+        <div id="su_resultPlaceholder" class="su_result-placeholder">
+          <span class="su_result-placeholder__icon" aria-hidden="true">🔍</span>
+          <p class="su_result-placeholder__text">上传图片后点击「开始识别」，AI 识别结果将显示在这里。</p>
+        </div>
+
+        <!-- 识别中：三点加载态 -->
+        <div id="su_resultLoading" class="su_loading" hidden>
+          <span class="su_loading__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="su_loading__text">AI 正在识别，请稍候…</p>
+        </div>
+
+        <!-- 识别结果卡（是否书画 / 作品名 / 分类 / 朝代 / 描述 / 关键词） -->
+        <div id="su_resultCard" class="su_result" hidden></div>
+
+        <!-- 站内珍宝匹配卡 -->
+        <div id="su_matchedCard" class="su_matched" hidden></div>
+
+        <!-- 识别失败的行内错误提示 -->
+        <p id="su_resultError" class="su_result-error" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/libs/supabase.js"></script>
+  <script src="js/su_config.js"></script>
+  <script src="js/su_vision.js?v=20261210"></script>
+  <script src="js/su_ai_chat.js" defer></script>
+  <script src="js/su_backtop.js" defer></script>
+  <script src="js/su_footer.js?v=20261210" defer></script>
+</body>
+</html>

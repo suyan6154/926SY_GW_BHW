@@ -1,0 +1,181 @@
+/* 姓名：苏妍 | 学号：24001010926 | 时间：2026-12-10 | 大模型：GLM-5.3-Flash */
+
+/* ========== 作品详情页评论区 ========== */
+
+.su_comments {
+    border-top: 1px solid #ececec;
+    padding-top: 16px;
+}
+
+/* 评论列表 */
+.su_comments-list {
+    display: grid;
+    gap: 12px;
+}
+
+.su_comment {
+    padding: 12px 14px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    background: #f9f8f5;
+}
+
+.su_comment-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.su_comment-user {
+    overflow: hidden;
+    color: #70452f;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.su_comment-time {
+    flex: none;
+    color: #8b929e;
+    font-size: 12px;
+}
+
+.su_comment-content {
+    margin-top: 6px;
+    color: #4a4a4a;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+/* 空状态 / 加载失败提示 */
+.su_comments-empty {
+    padding: 18px;
+    border: 1px dashed #ddd;
+    border-radius: 10px;
+    color: #8b929e;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* 发表区 */
+.su_comments-editor {
+    margin-top: 14px;
+}
+
+.su_comments-editor[hidden] {
+    display: none;
+}
+
+.su_comments-input {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fff;
+    color: #242424;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    transition: border-color 160ms ease;
+}
+
+.su_comments-input:focus {
+    border-color: #b69a70;
+    outline: none;
+}
+
+.su_comments-input::placeholder {
+    color: #a0a0a0;
+}
+
+.su_comments-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.su_comments-tip {
+    color: #8b929e;
+    font-size: 12px;
+}
+
+.su_comments-tip[hidden] {
+    display: none;
+}
+
+.su_comments-tip--success {
+    color: #4f7a4f;
+}
+
+.su_comments-tip--error {
+    color: #c0674f;
+}
+
+.su_comments-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 24px;
+    border: 1px solid #b69a70;
+    border-radius: 999px;
+    background: #b69a70;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.su_comments-submit:hover:not(:disabled),
+.su_comments-submit:focus-visible:not(:disabled) {
+    background: #a08256;
+    transform: translateY(-1px);
+}
+
+.su_comments-submit:focus-visible {
+    outline: 2px solid #b69a70;
+    outline-offset: 3px;
+}
+
+.su_comments-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 未登录提示 */
+.su_comments-login {
+    padding: 14px 16px;
+    border: 1px dashed #e0d5c3;
+    border-radius: 10px;
+    background: #f7f3ea;
+    color: #70452f;
+    font-size: 13px;
+    text-align: center;
+}
+
+.su_comments-login[hidden] {
+    display: none;
+}
+
+.su_comments-login a {
+    color: #b69a70;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 160ms ease;
+}
+
+.su_comments-login a:hover,
+.su_comments-login a:focus-visible {
+    color: #a08256;
+    text-decoration: underline;
+}

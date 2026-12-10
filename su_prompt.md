@@ -229,3 +229,31 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 12:20:00 | 模型：GLM-5.3-Flash
 
 首页导航移除图标导航页组合卡片（SYG/TYPEN 两页仍保留文件，仅不再作为首页入口），导览由 10 项调整为 9 项，实测 3×3 网格对齐无空缺。
+
+## 2026-12-10 13:00:00 | 模型：GLM-5.3-Flash
+
+新增三大扩展页面（插于首页导航个人中心前）：1) knowledge.html 数据库连接页——su_documents 表存储用户上传的文本文档（前端 FileReader 读取后入库），文档作为 AI 客服知识源（su-ai-chat 检索扩展 su_documents 并在来源标注）；2) comment.html 评论分析页——art-detail 新增评论区（su_comments 表可发表），页面支持选作品查看评论并调用新 Edge Function su-ai-comment 生成情感占比/关键词/总结的 AI 分析；3) vision.html 多模态识别页——上传图片 base64 调用 su-ai-vision（硅基流动多模态模型）识别画作内容与风格；配套 2 张新表各 20 条模拟数据、RLS 公开读可写。
+
+## 2026-12-10 13:30:00 | 模型：GLM-5.3-Flash
+
+新增三个页面（插在首页个人中心前）：1) 数据库连接页 db-console.html——展示 Supabase 连接信息与五表实时统计，Storage bucket 文件上传/列表，上传图片可一键送 AI 识别；2) 评论分析页 comment-analysis.html——珍宝作品评论发表与展示（新表 su_comments），LLM 对评论做情感/关键词/总结分析（Edge Function su-ai-comment）；3) 多模态识别页 vision-recognition.html——上传图片由硅基流动多模态模型识别书画内容（Edge Function su-ai-vision）。
+
+## 2026-12-10 14:10:00 | 模型：GLM-5.3-Flash
+
+新增评论表/Storage/评论分析与多模态识别接口（第 22 节）：1) execute_sql 建 public.su_comments（su_id serial PK、su_work_id 外键 su_works ON DELETE CASCADE、su_username、su_content CHECK 1-500 字、su_created_at 默认 now()），RLS 开启并建 anon/authenticated 的 SELECT/INSERT policy，插入 20 条中文真实评论（覆盖 6 件作品，好评/建议/提问混合），publishable key curl 验证查询/插入/计数/清理；2) execute_sql 在 storage schema 建 su-uploads 公开 bucket（5MB 限制、白名单 MIME）与 su_uploads_select/su_uploads_insert 两条 objects policy，curl 验证上传/公开访问/列表/删除；3) 部署 Edge Function su-ai-comment（verify_jwt true，POST su_work_id 拉作品+评论，无评论 400/作品不存在 404，硅基流动 DeepSeek-V4-Flash 输出情感占比/高频关键词/观点归纳/改进建议）与 su-ai-vision（verify_jwt true，校验 data:image 前缀与 base64<2.8M，Qwen3-VL-8B-Instruct 识别图片，PIL 生成测试 PNG 验证）；全部测试结论与脱敏源码追加至 su_database.md 第 22 节。
+
+## 2026-12-10 14:30:00 | 模型：GLM-5.3-Flash
+
+新增三个功能页面：1) 数据库连接页 database.html——展示 Supabase 连接信息与各表行数概览、支持上传文件到 Storage 并提取文本入库 su_ai_files、文件内容可供 AI 问答检索使用（su-ai-chat 升级检索源）；2) 评论分析页 comment-analysis.html——珍宝详情页支持评论（新表 su_comments），页面用 LLM 分析评论情感与关键词并配 ECharts 图表；3) 多模态识别页 vision-recognition.html——上传图片经多模态 LLM 识别内容并匹配站内珍宝。三个页面入口插在首页导航个人中心之前。
+
+## 2026-12-10 15:05:00 | 模型：GLM-5.3-Flash
+
+新建"多模态识别页" vision-recognition.html（参考 news.html 结构与浅色金棕风格，页头返回 treasure.html）：1) vision-recognition.html——左右两栏（窄屏堆叠），左栏大虚线框上传区（点击/拖拽选图，input file accept image/*，FileReader 转 dataURL 预览 object-fit contain 最大高 420px）+ 可选提问输入框 + 开始识别按钮，右栏占位提示/三点加载态/结果卡（是否书画徽章、猜测作品名、分类徽章、朝代徽章、描述段落、关键词标签组，su_matched 非空渲染站内珍宝匹配卡并链接 art-detail.html?id=x）/行内错误（4MB 限制、网络失败）；2) css/su_vision.css——仅本页样式，全 su_ 前缀 BEM、中文一行注释、固定尺寸图片容器防撑开；3) js/su_vision.js——'use strict'、全 su_ 前缀小驼峰、async/await、拖拽事件 addEventListener、fetch POST functions/v1/su-ai-vision（Bearer anon key，body JSON.stringify({su_image, su_question?})），console.log/error 全覆盖。引用 suyan.css、su_vision.css?v=20261210、supabase 库+su_config.js、su_vision.js?v=20261210、su_footer.js/su_ai_chat.js/su_backtop.js；禁改 su_nav.js、su_main.css、treasure.html 及其他既有页面。
+
+## 2026-12-10 | 模型：GLM-5.3-Flash
+
+### 任务：实现"珍宝评论 + 评论分析页"
+
+1. art-detail.html 在 AI 导览区之后新增评论区：标题"用户评论 (N)"；评论列表（select su_comments eq su_work_id order su_id.desc，展示用户名/时间/内容）；发表区 textarea + 提交按钮，登录判断读 localStorage 'su_login_user'（用户名字段 su_username），已登录 insert 发表（loading 态 + 成功刷新列表 + console.log/error），未登录显示"登录后可发表评论"并跳 login.html?next=art-detail.html?id=<当前id>。新文件 js/su_comments.js + css/su_comments.css（art-detail.html 引入，js 加 ?v=20261210）。
+2. 新页 comment-analysis.html：页头同 news 风格；作品筛选下拉（su_works select su_id,su_title，默认"全站评论"）；评论列表卡显示所属作品名；"AI 智能分析"按钮 POST functions/v1/su-ai-comment（Authorization Bearer anon key，body {su_work_id 或 null}），渲染 AI 总结、情感分布 ECharts 饼图（正面 #b69a70 / 中性 #9aa0a6 / 负面 #c0674f）、关键词标签组、改进建议列表、亮点列表；加载态与行内错误；分析结果同时 console.log。新 css/su_comment_analysis.css + js/su_comment_analysis.js（'use strict'、su_ 前缀、console.log/error、头注释）。
+3. comment-analysis.html 引入 css/suyan.css、本页 css、supabase+config、echarts.min.js、本页 js?v=20261210、su_footer.js?v、su_ai_chat.js?v、su_backtop.js?v。
