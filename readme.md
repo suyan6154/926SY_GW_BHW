@@ -45,7 +45,9 @@ python -m http.server 8000 --directory frontend
 
 ## 发布链接
 
-GitHub 仓库：https://github.com/suyan6154/926SY_GW_BHW.git
+- GitHub 仓库：https://github.com/suyan6154/926SY_GW_BHW
+- 在线访问（GitHub Pages）：https://suyan6154.github.io/926SY_GW_BHW/
+- 子页面示例：https://suyan6154.github.io/926SY_GW_BHW/frontend/treasure.html
 
 ## 测试账号
 
