@@ -265,3 +265,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 16:30:00 | 模型：GLM-5.3-Flash
 
 评论分析页情感饼图居中修复：根因为 AI 结果面板在饼图渲染之后才显示（su_caAiResult hidden 未先移除），ECharts init 时容器 display:none 宽度为 0，画布回退 100px 且靠左；改为先移除面板 hidden 再渲染，并每次 dispose 重建实例 + resize 监听兜底；引用版本参数升级 v=20261210b。
+
+## 2026-12-10 17:00:00 | 模型：GLM-5.3-Flash
+
+全部返回首页链接统一指向 index.html：about/comment-analysis/database/news/profile/search/vision-recognition/art-detail/gallery 九个页面共 13 处（返回首页、品牌 logo、顶栏首页/返回珍宝馆）由 treasure.html 改为 index.html；treasure.html/SYG/TYPEN 未动。
