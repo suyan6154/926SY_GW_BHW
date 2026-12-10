@@ -227,10 +227,12 @@
       return;
     }
 
-    if (!su_state.su_chart) {
-      su_state.su_chart = window.echarts.init(su_dom.su_pie);
+    // 每次销毁重建实例，确保画布按当前容器实际尺寸初始化（避免 hidden/布局变化导致的偏移与拉伸）
+    if (su_state.su_chart) {
+      su_state.su_chart.dispose();
+      su_state.su_chart = null;
     }
-    su_state.su_chart.clear();
+    su_state.su_chart = window.echarts.init(su_dom.su_pie);
     su_state.su_chart.setOption({
       tooltip: {
         trigger: 'item',
@@ -287,6 +289,10 @@
   function su_renderAnalysis(su_data) {
     const su_analysis = su_data.su_analysis || {};
 
+    // 先显示结果面板再渲染，确保饼图容器已可见（否则 ECharts 初始化时容器宽度为 0，画布会缩成 100px 且偏左）
+    su_dom.su_aiEmpty.hidden = true;
+    su_dom.su_aiResult.hidden = false;
+
     su_dom.su_summary.textContent = su_analysis.su_summary || '暂无总结内容';
     su_dom.su_aiMeta.textContent = '本次共分析 ' + (su_data.su_comment_count || 0) + ' 条评论';
 
@@ -294,9 +300,6 @@
     su_fillList(su_dom.su_keywords, su_analysis.su_keywords, '暂无关键词');
     su_fillList(su_dom.su_suggestions, su_analysis.su_suggestions, '暂无改进建议');
     su_fillList(su_dom.su_highlights, su_analysis.su_highlights, '暂无评论亮点');
-
-    su_dom.su_aiEmpty.hidden = true;
-    su_dom.su_aiResult.hidden = false;
   }
 
   async function su_runAnalysis() {

@@ -261,3 +261,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 16:00:00 | 模型：GLM-5.3-Flash
 
 数据库连接页上传扩展 PDF/DOCX：本地化引入 pdf.js（pdf.min.js+worker）与 mammoth.browser.min.js 到 js/libs/（禁止 CDN），su_database.js 按扩展名分支提取文本（PDF 逐页 getTextContent 拼接、DOCX extractRawText），大小上限 200KB→10MB，解析空文本给出行内提示。
+
+## 2026-12-10 16:30:00 | 模型：GLM-5.3-Flash
+
+评论分析页情感饼图居中修复：根因为 AI 结果面板在饼图渲染之后才显示（su_caAiResult hidden 未先移除），ECharts init 时容器 display:none 宽度为 0，画布回退 100px 且靠左；改为先移除面板 hidden 再渲染，并每次 dispose 重建实例 + resize 监听兜底；引用版本参数升级 v=20261210b。
