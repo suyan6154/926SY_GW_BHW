@@ -64,6 +64,12 @@ const su_pages = [
     su_file: 'about.html',
     su_desc: '项目概况、技术架构与页面目录说明。',
     su_tags: ['静态']
+  },
+  {
+    su_title: '后台管理',
+    su_file: 'admin.html',
+    su_desc: '登录鉴权 + ECharts 仪表盘，珍宝/分类/资讯/用户四实体的增删改查、搜索与分页。',
+    su_tags: ['鉴权', 'ECharts', 'CRUD']
   }
 ];
 
@@ -129,11 +135,6 @@ function su_renderNav() {
 
     su_navGrid.appendChild(su_card);
   });
-
-  const su_hintCard = document.createElement('div');
-  su_hintCard.className = 'su_card su_card--hint';
-  su_hintCard.textContent = '后台管理开发中…';
-  su_navGrid.appendChild(su_hintCard);
 
   su_pageCount.textContent = su_pages.length;
 }

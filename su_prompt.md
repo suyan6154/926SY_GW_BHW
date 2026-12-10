@@ -207,3 +207,17 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-08 10:00:00 | 模型：GLM-5.3-Flash
 
 指导书合规修复六项：1) 新建 css/suyan.css（姓名全拼统一入口，@import su_main.css 与 fonts/iconfont.css），12 个页面统一引用；2) iconfont 自定义图标落地业务页面 4 处（admin 侧栏四项/profile 标题/search 搜索框/news 标题，共 7 个图标）；3) 汉字图片 中华珍宝馆.png 重命名 su_logo.png（git mv，6 处引用更新，含 treasure.html 一处 img src）；4) README.md 重写为中华珍宝馆项目说明（概况/技术架构/页面清单/本地运行/发布链接/测试账号）；5) database.md、package.json、package-lock.json、.mcp.json 移出 git 跟踪并加入 .gitignore（本地保留）；6) 生成数据库导出文件 24001010926-苏妍.sql（建表+RLS+策略+5 个 RPC+122 行测试数据+序列重置，可完整重建）。
+
+## 2026-12-10 10:00:00 | 模型：DeepSeek-V4.1-Flash
+
+根据项目指导书的内容以及打分评判标准检查一下还有没有什么东西没写补全。
+
+产出与修改：对照《高级网页设计I 三级项目实验指导书》表 5 的 20 个评分项与附录 A/B 逐项自查，产出缺口清单；本轮落地三项规范修复——1) frontend/cdn 目录 git mv 改名为 frontend/vendor（消除"使用 CDN"误判，5 个页面 link 引用同步更新为 vendor/fontawesome/css/all.min.css）；2) AGENTS.md 补"目录约定"与"代码风格约定"两节（对应评分项 3 要求 agents.md 含命名约定、目录约定、代码风格）；3) README.md 修正首页定位（index.html 为站点首页，treasure.html 为高精度还原页）、页面清单补全 index 与层级、目录结构 cdn→vendor、新增"记录文件与提交物"对照表（对应附录 B 九项提交物）。未修改 treasure.html。
+
+## 2026-12-10 13:56:00 | 模型：GLM-5.3-Flash
+
+为全站添加公共页脚（指导书要求每页"页头、主体、页脚"三段结构）。1) 新建 frontend/js/su_footer.js——动态向 body 末尾注入 footer.su_footer > div.su_footer-inner 三段式页脚：品牌段（images/su_logo.png 24px 圆角 + "中华珍宝馆 · 中国书画珍品展示" + 一句简介）、链接段（快速导航：首页 index.html、珍宝列表 gallery.html、馆内资讯 news.html、关于本站 about.html，外链 GitHub 仓库 https://github.com/suyan6154/926SY_GW_BHW.git target _blank）、版权段（© 2026 苏妍 24001010926 · 大连东软信息学院《高级网页设计I》三级项目）；已存在 .su_footer 则跳过防重复；登录/注册/个人中心/admin 通用同一页脚；console.log('su_footer 页脚渲染完成')。2) css/su_main.css 末尾追加公共页脚样式（.su_footer 深色 #242424、文字 #d8d2c8、padding 40px 24px 24px、上边框 3px solid #b69a70；.su_footer-inner 限宽 1200px flex 三段、小屏换列；链接 #d8d2c8 hover #b69a70 下划线；版权段 12px 淡色居中上边框 rgba(255,255,255,.12)），全部 su_ 前缀。3) 11 页（index/gallery/news/news-detail/art-detail/login/register/profile/search/about/admin）</body> 前接入 script src="js/su_footer.js" defer，并移除各页旧的一行式页脚（su_footer/su_news-footer/su_detail-footer/su_auth-footer/su_admin-footer），避免双页脚、保证全站同一页脚。4) su_treasure_bridge.js 新增 su_injectFooter()（注入 js/su_footer.js）并在 su_start 注入调用处一并调用，treasure 页运行时获得页脚；SYG/TYPEN、treasure.html 本体未动。node --check 校验通过。
+
+## 2026-12-10 11:20:00 | 模型：GLM-5.3-Flash
+
+首页导航补后台管理入口：su_nav.js 移除『后台管理开发中…』占位卡片，新增后台管理真实卡片（admin.html，鉴权+ECharts 仪表盘+四实体 CRUD 描述），页码计数同步更新。
