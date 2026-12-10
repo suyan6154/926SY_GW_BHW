@@ -225,3 +225,7 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 12:00:00 | 模型：GLM-5.3-Flash
 
 登录回跳与导航缓存修复：1) admin.html 鉴权拦截与 token 失效跳转改为 login.html?next=admin.html；2) su_login.js 支持 next 参数（白名单仅 admin.html，其余回 profile，防开放重定向），登录成功提示与跳转目标随 next 变化；3) index/login/admin 三页的 su_nav.js/su_login.js/su_admin.js 引用加 ?v=20261210 解决浏览器缓存看不到新导航卡片的问题。
+
+## 2026-12-10 12:20:00 | 模型：GLM-5.3-Flash
+
+首页导航移除图标导航页组合卡片（SYG/TYPEN 两页仍保留文件，仅不再作为首页入口），导览由 10 项调整为 9 项，实测 3×3 网格对齐无空缺。

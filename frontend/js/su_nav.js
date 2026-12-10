@@ -21,15 +21,6 @@ const su_pages = [
     su_tags: ['Supabase', '列表', '分页']
   },
   {
-    su_title: '图标导航页',
-    su_desc: '同一套底部导航的两种图标实现，可在字体图标版与 SVG 图标版之间切换。',
-    su_tags: ['iconfont', 'SVG'],
-    su_links: [
-      { su_title: '字体图标版', su_file: 'SYGNavigation.html' },
-      { su_title: 'SVG 图标版', su_file: 'TYPENavigation.html' }
-    ]
-  },
-  {
     su_title: '馆内资讯',
     su_file: 'news.html',
     su_desc: '从 Supabase 读取馆内展览与馆藏资讯，支持分类筛选、关键词搜索与置顶展示。',
