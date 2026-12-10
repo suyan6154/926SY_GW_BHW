@@ -277,3 +277,21 @@ AI 客服升级：1) su-ai-chat 改为轻量 RAG——函数内用 SUPABASE_URL+
 ## 2026-12-10 20:10:00 | 模型：GLM-5.3-Flash
 
 admin 页脚避让未生效排查：su_admin.css 引用版本参数仍为 20261207，浏览器缓存旧样式（无 margin-left:220px 规则）；升级为 css/su_admin.css?v=20261210b 强制拉新。
+
+## 2026-12-10 21:00:00 | 模型：DeepSeek-V4.1-Flash
+
+先只补接口文档和删空文件，截图存档稍后处理。
+
+产出与修改：1) su_api.md 补齐 2026-12-10 新增的 4 个接口——清单由 10 条扩到 14 条（新增 su_comments 评论列表/新增、su-ai-comment 评论情感分析、su-ai-vision 多模态图片识别、su_ai_files 文件知识库），新增 3.11–3.14 四节请求与响应示例（真实数据：全站 20 条评论情感 9 正/11 中/0 负、day3.jpg 识别为《溪山行旅图》匹配 su_id=2、PDF/DOCX 文本入库后 AI 客服可检索），并补充第 4 节新增接口实测记录；2) 删除 frontend/db-console.html（0 字节空文件且无任何引用，属无关文件）；3) 本轮未改动 treasure.html，未处理 20 张未引用图片与截图存档（用户要求稍后处理）。
+
+## 2026-12-10 21:40:00 | 模型：DeepSeek-V4.1-Flash
+
+参考截图已放入images文件夹内，继续处理截图存档和兼容性测试。
+
+产出与修改：1) 截图存档：把 frontend/images/高网大作业-珍宝馆参考截图.png（3MB、中文文件名）移出前端资源目录并英文化重命名为 docs/screenshots/reference/reference-treasure-home.png；新建 docs/screenshots/{chrome,edge,chrome-1024} 运行截图目录，共归档 39 张整页截图与 1 份采集数据 compat-report.json。2) 兼容性测试：本地 python http.server 起服务，用 playwright-core 驱动本机 Chrome 158 / Edge 153，1440×900 各跑 17 页 + Chrome 1024×768 跑 4 个核心页，逐页采集控制台 error、失败请求、横向溢出、图片加载并整页截图。3) 修复 2 处问题：全站缺站点图标导致 /favicon.ico 404 → 新增 frontend/favicon.ico；about.html 引入 AI 客服脚本却缺 supabase.js 与 su_config.js → 补齐两行引用。4) 新增 docs/compatibility-test.md 测试记录（环境、结果矩阵、修复项、非缺陷项、产物索引、结论），readme.md 目录树与提交物表同步更新（55 条提示词、14 个接口、参考截图与测试记录）。复测：38 次页面加载全部通过，控制台 error 0、404 0、横向溢出 0。未改动 treasure.html；20 张未引用校园图按用户要求暂不处理。
+
+## 2026-12-10 22:00:00 | 模型：DeepSeek-V4.1-Flash
+
+先清理那 20 张未引用的校园图。
+
+产出与修改：删除 frontend/images 下 20 张未被任何 HTML/CSS/JS/SQL 引用的校园主题图片（su_news_basketball/career/ceremony/classroom/club/cooperation/econ/exam/innovation/journal/lecture/library_music/marathon/photo_expo/programming/resume/robot/safety/sports/teaching.jpg，共 10.3MB），这些是"校园新闻"时期遗留素材，与馆内资讯（展览/馆藏/学术/活动/数字化/公告）内容不符；资讯封面实际取自 recommend*/day*/list* 系列，删除后全站 0 处未引用图片、images 目录降至 65 个文件。未改动任何页面代码与 treasure.html。
