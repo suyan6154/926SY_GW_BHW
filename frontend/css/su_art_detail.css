@@ -586,14 +586,7 @@ button {
     margin-top: 14px;
 }
 
-/* ========== 页脚 ========== */
-.su_footer {
-    padding: 26px 24px 30px;
-    border-top: 1px solid #e0e0e0;
-    color: #8b929e;
-    font-size: 13px;
-    text-align: center;
-}
+/* 页脚样式统一由 su_main.css 公共页脚提供 */
 
 /* ========== AI 赏画导览 ========== */
 .su_ai-guide {

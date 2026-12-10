@@ -2,5 +2,5 @@
 
 /* ============ 统一公共样式聚合入口 ============ */
 /* 业务页面只需引用本文件即可获得全部公共样式与图标字体 */
-@import url('su_main.css');
-@import url('../fonts/iconfont.css');
+@import url('su_main.css?v=20261210');
+@import url('../fonts/iconfont.css?v=20261210');

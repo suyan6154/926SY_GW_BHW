@@ -386,15 +386,7 @@ input {
     }
 }
 
-/* ============ 页脚 ============ */
-.su_footer {
-    padding: 20px 24px 28px;
-    border-top: 1px solid #e5e5e5;
-    color: #8a8a8a;
-    font-size: 13px;
-    text-align: center;
-    letter-spacing: 0.06em;
-}
+/* 页脚样式统一由 su_main.css 公共页脚提供 */
 
 @media (max-width: 760px) {
     .su_topbar {

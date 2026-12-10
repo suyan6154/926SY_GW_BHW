@@ -339,3 +339,111 @@ body {
     transition: none;
   }
 }
+
+/* ============ 公共页脚（三段式：品牌 / 导航 / 版权） ============ */
+/* 深色页脚容器：与浅色内容区分，金色上边框呼应主题 */
+.su_footer {
+  background: #242424;
+  color: #d8d2c8;
+  padding: 40px 24px 24px;
+  border-top: 3px solid #b69a70;
+  text-align: left;
+  letter-spacing: normal;
+}
+
+/* 页脚内容容器：限宽居中，三段横排、小屏换列 */
+.su_footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 56px;
+}
+
+/* 品牌段：占较宽列 */
+.su_footer__brand {
+  flex: 1 1 320px;
+}
+
+/* 品牌段头行：站徽与站名同行对齐 */
+.su_footer__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 站徽：24px 圆角 */
+.su_footer__logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+/* 站名 */
+.su_footer__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 品牌简介 */
+.su_footer__desc {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(216, 210, 200, 0.72);
+}
+
+/* 链接段：固定窄列 */
+.su_footer__links {
+  flex: 0 1 200px;
+}
+
+/* 快速导航标题 */
+.su_footer__title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b69a70;
+}
+
+/* 导航链接纵向排列 */
+.su_footer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 页脚链接：米白文字，悬停金色下划线 */
+.su_footer__nav a {
+  color: #d8d2c8;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.su_footer__nav a:hover {
+  color: #b69a70;
+  text-decoration: underline;
+}
+
+/* 版权段：通栏 12px 淡色居中，上边框分隔 */
+.su_footer__copy {
+  flex: 1 1 100%;
+  margin: 6px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: rgba(216, 210, 200, 0.6);
+  text-align: center;
+}
+
+/* 小屏页脚三段换列 */
+@media (max-width: 640px) {
+  .su_footer-inner {
+    flex-direction: column;
+    gap: 20px;
+  }
+}

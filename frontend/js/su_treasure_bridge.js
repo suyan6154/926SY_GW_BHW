@@ -90,6 +90,18 @@
   }
 
   /**
+   * 动态注入公共页脚组件（js/su_footer.js），treasure.html 本身零改动；
+   * 组件脚本内部自带防重复防御（querySelector('.su_footer') 存在则跳过）
+   */
+  function su_injectFooter() {
+    var su_footer = document.createElement('script');
+    su_footer.src = 'js/su_footer.js?v=20261210';
+    document.body.appendChild(su_footer);
+
+    console.log(su_logTag + ' 公共页脚已注入 treasure 页');
+  }
+
+  /**
    * 一次性拉取 su_works 全部作品（su_id, su_title）缓存到内存
    */
   function su_fetchWorks() {
@@ -282,6 +294,7 @@
       .then(function () {
         su_injectBacktop(); // 依赖就绪后注入返回顶部按钮
         su_injectAiChat(); // 依赖就绪后注入 AI 客服资源
+        su_injectFooter(); // 依赖就绪后注入公共页脚
         if (!window.supabase || !window.su_config) {
           throw new Error('依赖加载不完整：window.supabase 或 window.su_config 缺失');
         }
